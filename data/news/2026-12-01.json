@@ -1,1 +1,22 @@
-PLACEHOLDER
+[
+  {
+    "slug": "bitcoin-60000-noyabr-etf-chiqim-2026-12-01",
+    "title": "Bitcoin 60 000 dollar atrofida, noyabr eng yomon oy, ETF chiqimlari rekord",
+    "summary": "Bitcoin so‘nggi 24 soatda 59 000-60 300 dollar oralig‘ida. Noyabrda 23% pasayib, 2022 yildan beri eng yomon oy. Spot ETF chiqimlari 5,5-5,8 milliard dollar.",
+    "body": "Bitcoin 1 dekabr 2026 kuni 60 000 dollar atrofida savdo qilmoqda, so‘nggi 24 soatda deyarli barqaror yoki kichik o‘zgarishlar bilan. CoinDesk va Decrypt ma’lumotlariga ko‘ra, avvalgi 58 300 dollardan rebound kuzatilgan, lekin 61 000-62 000 qarshilikni yengib o‘ta olmadi. Market cap 1,21 trillion dollar, dominance 57-58%. Fear & Greed indeksi Extreme Fear darajasida. Noyabr oyida Bitcoin taxminan 23-25% pasayib, 350 milliard dollar market cap yo‘qotdi, bu 2022 yil iyunidagi eng yomon oydan keyingi eng katta tushish.\n\nFarside Investors ma’lumotlariga ko‘ra, AQSh spot Bitcoin ETF lari noyabrda rekord 5,5-5,78 milliard dollar chiqim qildi, sakkiz-to‘qqiz ketma-ket chiqim kuni bilan. BlackRock IBIT asosiy chiqim manbai bo‘ldi. Bu institutsional talabning zaiflashganini ko‘rsatadi, garchi kumulativ net inflows hali ham 50 milliard dollardan oshsa ham. Stocks rebound qilayotgan paytda Bitcoin pastliklarda qolmoqda.\n\nCoinGlass bo‘yicha so‘nggi 24 soatda liquidatsiyalar 100-200 million dollar atrofida, asosan longlar. Death cross yaqinlashmoqda, options putlar dominant. 58 000-59 000 qo‘llab-quvvatlash muhim, pastida 55 000-56 000. Strategy va boshqa treasury kompaniyalar sotib olishda davom etmoqda, lekin MSCI indekslaridan chiqarilish bosim yaratishi mumkin.\n\nQisqa prognoz: BTC 58 500-61 500 dollar oralig‘ida tebranishi mumkin. ETF chiqimlari pastga bosim, lekin oversold holatda qisqa rebound imkoni bor. Makroiqtisodiy ma’lumotlar va Fed qarorlari muhim. Ehtiyotkorlik kerak, fundamentals uzoq muddatda ijobiy saqlanib qolgan.\n\nManba: CoinDesk, Farside Investors, SoSoValue, CoinGlass, Decrypt",
+    "url": "https://www.coindesk.com/markets/2026/11/30/bitcoin-set-for-november-drop-as-stocks-rebound-options-traders-turn-to-puts",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-01",
+    "image": "https://www.coindesk.com/api/og/price/bitcoin?at=202612010240&sig=24ac91f95b023e19"
+  },
+  {
+    "slug": "ethereum-1660-etf-chiqim-toqqiz-hafta-2026-12-01",
+    "title": "Ethereum 1 660 dollar atrofida, ETF chiqimlari to‘qqiz hafta davom etmoqda",
+    "summary": "ETH 1 640-1 680 dollar oralig‘ida. Spot ETF chiqimlari to‘qqiz ketma-ket hafta, oylik 1,3-1,4 milliard. Liquidatsiyalar aralash.",
+    "body": "Ethereum 1 dekabr kuni 1 660 dollar atrofida savdo qilmoqda, so‘nggi 24 soatda 1 foiz atrofida o‘sgan yoki barqaror. CoinDesk va CoinGecko ma’lumotlariga ko‘ra, 1 600 dollar qo‘llab-quvvatlashni ushlab turmoqda, lekin 1 700 qarshilikni yengib o‘ta olmadi. Market cap 202 milliard dollar atrofida. Noyabrda 25% pasaygan, sentabr peakidan sezilarli past. DeFi TVL barqaror, lekin organic talab zaiflashgan.\n\nSoSoValue va Farside Investors bo‘yicha AQSh spot Ethereum ETF lari to‘qqiz ketma-ket hafta chiqim qildi, so‘nggi haftada 287 million dollar. Noyabrda umumiy chiqimlar 1,36-1,4 milliard dollardan oshgan. BlackRock ETHA asosiy manba. Bu talab zaifligini ko‘rsatadi, net assets 8,7 milliard atrofida. World Liberty Financial kabi treasurylar qarzni kamaytirish uchun ETH sotgan.\n\nCoinGlass liquidatsiyalari ETH uchun 30-50 million dollar atrofida, long va short aralash. 1 600-1 620 qo‘llab-quvvatlash muhim, 1 680-1 700 qarshilik. Validator queue kamaygan, staking yield past. Glamsterdam upgrade Hoodi testnet 15 dekabrga rejalashtirilgan. Open interest multi-oy pastlikda.\n\nQisqa prognoz: ETH 1 600-1 700 dollar oralig‘ida. Bitcoin tiklansa ergashadi. ETF chiqimlari va liquidatsiyalar cheklovchi. Uzoq muddatli fundamentals ijobiy, lekin qisqa muddatda ehtiyotkorlik kerak. Upgrade va DeFi yangiliklari qo‘llab-quvvatlash.\n\nManba: CoinDesk, SoSoValue, Farside Investors, CoinGlass, Blockonomi",
+    "url": "https://blockonomi.com/ethereum-eth-price-hovers-near-1664-as-spot-etfs-lose-287m-in-a-week/",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-01",
+    "image": "https://blockonomi.com/wp-content/uploads/2026/09/Ethereum-1-2.jpg"
+  }
+]
