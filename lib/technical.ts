@@ -115,6 +115,19 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
     }
   }
 
+  // H4: EMA20/EMA50 stack majburiy — side EMA yo'nalishiga moslashtiriladi
+  if (interval === '4h') {
+    const emaBullStack = e20 > e50
+    const emaBearStack = e20 < e50
+    if (side === 'BUY' && !emaBullStack) {
+      side = emaBearStack ? 'SELL' : side
+      neutralTone = 'caution'
+    } else if (side === 'SELL' && !emaBearStack) {
+      side = emaBullStack ? 'BUY' : side
+      neutralTone = 'caution'
+    }
+  }
+
   const sr =
     side === 'SELL'
       ? shortLevels(candles, last, interval)

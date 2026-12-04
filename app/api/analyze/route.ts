@@ -134,6 +134,88 @@ async function applyD1EmaToW1IfNeutral(
 }
 
 /**
+ * H1 natijani H4 side bilan filtrlaydi.
+ * H4 side mos kelmasa — trend NEUTRAL qilinadi, side H4 ga moslashtiriladi,
+ * darajalar va matnlar qayta hisoblanadi (grafikda ham ko'rinadi).
+ */
+async function applyH4FilterToH1(
+  symbol: string,
+  h1Candles: Candle[],
+  h1Result: ReturnType<typeof analyze>
+): Promise<ReturnType<typeof analyze>> {
+  try {
+    const h4Candles = await fetchGate(symbol, '4h')
+    const h4Closed = h4Candles.length > 1 ? h4Candles.slice(0, -1) : h4Candles
+    if (h4Closed.length < 60) return h1Result
+
+    const h4 = analyze(h4Closed, '4h')
+    if (h4.side === h1Result.side) return h1Result
+
+    // H4 bilan mos kelmadi — side ni H4 ga moslashtiramiz, trend NEUTRAL
+    const newSide = h4.side
+    const last = h1Candles.at(-1)?.close ?? 0
+    const levels =
+      newSide === 'SELL'
+        ? shortLevels(h1Candles, last, '1h')
+        : longLevels(h1Candles, last, '1h')
+
+    const { entryLow, entryHigh, invalidation, tp, support, resistance } = levels
+    const deepSupport = support.length
+      ? Math.min(...support)
+      : newSide === 'SELL'
+        ? tp[2]
+        : Math.min(invalidation, last * 0.97)
+
+    let bullish: string
+    let bearish: string
+    let summary: string
+
+    if (newSide === 'SELL') {
+      bullish =
+        `Narx ${fmt(invalidation)} resistance zonasini qayta test qilib, EMA50 ustiga chiqsa, ` +
+        `qisqa muddatli rebound ehtimoli oshadi va SELL signal bekor bo'lishi mumkin.`
+      bearish =
+        `Narx EMA50 ostida qolsa va momentum salbiy bo'lsa, ` +
+        `${fmt(tp[0])} → ${fmt(tp[1])} → ${fmt(tp[2])} zonalarga pasayish ssenariysi kuchayadi.`
+      summary =
+        `H1 grafikda H4 filtr qo'llanildi (H4 side: ${newSide}). Trend NEUTRAL deb belgilandi. ` +
+        `Agar ${fmt(entryLow)}–${fmt(entryHigh)} kirish zonasi saqlanib qolsa, pasayish ehtimoli bor. ` +
+        `Agar narx ${fmt(invalidation)} dan yuqorisida yopilsa, signal bekor bo'ladi.`
+    } else {
+      bullish =
+        `Narx EMA50 ustida va momentum ijobiy bo'lsa, ` +
+        `${fmt(tp[0])} → ${fmt(tp[1])} → ${fmt(tp[2])} gacha rebound/breakout ssenariysi kuzatiladi.`
+      bearish =
+        `Narx EMA50 ostida qolish va momentum susayishi ` +
+        `${fmt(deepSupport)} support zonasini qayta test qilish xavfini oshiradi.`
+      summary =
+        `H1 grafikda H4 filtr qo'llanildi (H4 side: ${newSide}). Trend NEUTRAL deb belgilandi. ` +
+        `Agar ${fmt(entryLow)}–${fmt(entryHigh)} kirish zonasi saqlanib qolsa, o'sish ehtimoli bor. ` +
+        `Agar narx ${fmt(invalidation)} dan pastida yopilsa, signal bekor bo'ladi.`
+    }
+
+    return {
+      ...h1Result,
+      side: newSide,
+      trend: 'NEUTRAL',
+      signalTone: 'caution',
+      entryLow,
+      entryHigh,
+      invalidation,
+      tp,
+      support,
+      resistance,
+      bullish,
+      bearish,
+      summary,
+    }
+  } catch (e) {
+    console.error('H1 ← H4 filter failed:', e)
+    return h1Result
+  }
+}
+
+/**
  * Telegram signal.
  * Signal kandidatlarini tayyorlaydi. Telegramga yuborish signal-scanner tomonidan
  * har bir coin uchun faqat bitta timeframe tanlangandan keyin bajariladi.
@@ -242,6 +324,11 @@ export async function GET(req: NextRequest) {
     // W1 NEUTRAL bo'lsa — D1 EMA yo'nalishiga yumshoq moslash
     if (interval === '1w') {
       result = await applyD1EmaToW1IfNeutral(symbol, candles, result)
+    }
+
+    // H1: H4 filtr — grafik va sahifa natijasida ham ko'rinsin
+    if (interval === '1h') {
+      result = await applyH4FilterToH1(symbol, candles, result)
     }
 
     const scannerSecret = process.env.CRON_SECRET
