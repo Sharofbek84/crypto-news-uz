@@ -153,6 +153,7 @@ export async function GET(request: NextRequest) {
     const signal = selected.signal!
     const cooldownKey = `signal:cooldown:${symbol}`
     let claimed = false
+    let telegramDelivered = false
 
     try {
       if (!redis) throw new Error('Redis is not configured')
@@ -174,6 +175,7 @@ export async function GET(request: NextRequest) {
 
       // Premium ro'yxatiga faqat Telegram'ga muvaffaqiyatli yuborilgan signal yoziladi.
       await sendTelegramSignal(signal)
+      telegramDelivered = true
       selected.telegram = true
       selected.reason = 'sent-selected-timeframe'
       telegramSent++
@@ -198,7 +200,8 @@ export async function GET(request: NextRequest) {
         suppressed.reason = 'suppressed-same-coin'
       }
     } catch (error) {
-      if (claimed && redis) {
+      // Telegram yuborilgan bo'lsa cooldown saqlanadi: Redis ro'yxatidagi xato signalni qayta yubormasin.
+      if (claimed && !telegramDelivered && redis) {
         try {
           await redis.del(cooldownKey)
         } catch (releaseError) {
@@ -210,7 +213,7 @@ export async function GET(request: NextRequest) {
       errors.push(
         `${symbol}: Telegram/recent-signal processing failed: ${error instanceof Error ? error.message : 'unknown error'}`
       )
-      selected.reason = 'telegram-send-error'
+      selected.reason = telegramDelivered ? 'sent-but-recent-store-error' : 'telegram-send-error'
     }
   }
 
