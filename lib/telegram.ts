@@ -26,7 +26,7 @@ export async function sendTelegramSignal(signal: TelegramSignal): Promise<void> 
   const chatId = process.env.TELEGRAM_CHAT_ID
 
   if (!token || !chatId) {
-    throw new Error('Telegram Environment Variables topilmadi')
+    throw new Error('TELEGRAM_NOT_SENT: Telegram Environment Variables topilmadi')
   }
 
   const emoji = signal.side === 'BUY' ? '🟢' : '🔴'
@@ -42,22 +42,38 @@ export async function sendTelegramSignal(signal: TelegramSignal): Promise<void> 
     `🛑 SL: ${formatPrice(signal.sl)}`,
   ].join('\n')
 
-  const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text: message,
-    }),
-  })
+  let response: Response
+  try {
+    response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: message,
+      }),
+    })
+  } catch (error) {
+    // So'rov Telegram'ga yetib borgan, ammo javob qaytmagan bo'lishi mumkin.
+    // Bunday holatni qayta yuborish dublikat xabar chiqarishi mumkin.
+    throw new Error(`TELEGRAM_DELIVERY_UNKNOWN: ${error instanceof Error ? error.message : 'network error'}`)
+  }
 
   if (!response.ok) {
     const body = await response.text()
-    throw new Error(`Telegram API xatosi: ${response.status} ${body}`)
+    if (response.status >= 500) {
+      throw new Error(`TELEGRAM_DELIVERY_UNKNOWN: Telegram server ${response.status}: ${body}`)
+    }
+    throw new Error(`TELEGRAM_NOT_SENT: Telegram API ${response.status}: ${body}`)
   }
 
-  const result = await response.json()
+  let result: any
+  try {
+    result = await response.json()
+  } catch {
+    throw new Error('TELEGRAM_DELIVERY_UNKNOWN: Telegram javobi JSON sifatida o‘qilmadi')
+  }
+
   if (!result?.ok) {
-    throw new Error(`Telegram API xatosi: ${JSON.stringify(result)}`)
+    throw new Error(`TELEGRAM_NOT_SENT: ${JSON.stringify(result)}`)
   }
 }
