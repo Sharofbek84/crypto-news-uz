@@ -175,9 +175,36 @@ async function notifyTelegramForNewSignal(
     return { tracked: false, telegram: false, reason: 'h1-neutral' }
   }
 
+  // H4: EMA20/EMA50 stack majburiy (side bilan mos kelishi kerak)
+  if (interval === '4h') {
+    const emaAligned =
+      (current.side === 'BUY' && current.ema20 > current.ema50) ||
+      (current.side === 'SELL' && current.ema20 < current.ema50)
+    if (!emaAligned) {
+      return { tracked: false, telegram: false, reason: 'h4-ema-filter' }
+    }
+  }
+
   // Faqat side o'zgarganda (BUY↔SELL)
   if (current.side === previous.side) {
     return { tracked: false, telegram: false, reason: 'same-side' }
+  }
+
+  // H1: H4 filtr — H4 side bir xil yo'nalishda bo'lishi shart
+  if (interval === '1h') {
+    try {
+      const h4Candles = await fetchGate(symbol, '4h')
+      const h4Closed = h4Candles.length > 1 ? h4Candles.slice(0, -1) : h4Candles
+      if (h4Closed.length < 60) {
+        return { tracked: false, telegram: false, reason: 'h1-h4-few-candles' }
+      }
+      const h4 = analyze(h4Closed, '4h')
+      if (h4.side !== current.side) {
+        return { tracked: false, telegram: false, reason: 'h1-h4-filter' }
+      }
+    } catch {
+      return { tracked: false, telegram: false, reason: 'h1-h4-fetch-error' }
+    }
   }
 
   const timeframe = (interval === '1h' ? 'H1' : interval === '4h' ? 'H4' : 'D1') as 'H1' | 'H4' | 'D1'
