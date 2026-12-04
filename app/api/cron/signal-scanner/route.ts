@@ -200,8 +200,11 @@ export async function GET(request: NextRequest) {
         suppressed.reason = 'suppressed-same-coin'
       }
     } catch (error) {
-      // Telegram yuborilgan bo'lsa cooldown saqlanadi: Redis ro'yxatidagi xato signalni qayta yubormasin.
-      if (claimed && !telegramDelivered && redis) {
+      const errorMessage = error instanceof Error ? error.message : 'unknown error'
+      // Cooldown faqat Telegram xabar yuborilmaganini aniq tasdiqlasa bo'shatiladi.
+      // Network timeout yoki 5xx javobida Telegram xabarni qabul qilgan bo'lishi mumkin;
+      // shu sabab cooldown saqlanadi va dublikat yuborish xavfi bartaraf etiladi.
+      if (claimed && !telegramDelivered && redis && errorMessage.startsWith('TELEGRAM_NOT_SENT:')) {
         try {
           await redis.del(cooldownKey)
         } catch (releaseError) {
@@ -211,7 +214,7 @@ export async function GET(request: NextRequest) {
         }
       }
       errors.push(
-        `${symbol}: Telegram/recent-signal processing failed: ${error instanceof Error ? error.message : 'unknown error'}`
+        `${symbol}: Telegram/recent-signal processing failed: ${errorMessage}`
       )
       selected.reason = telegramDelivered ? 'sent-but-recent-store-error' : 'telegram-send-error'
     }
