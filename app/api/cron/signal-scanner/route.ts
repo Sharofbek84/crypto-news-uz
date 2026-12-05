@@ -151,21 +151,52 @@ export async function GET(request: NextRequest) {
     const { symbol, candidates } = entry
     const selected = candidates[0]
     const signal = selected.signal!
-    const cooldownKey = `signal:cooldown:${symbol}`
+
+    // 1) Yangi signalni recent listga yozish + web push (Telegram dan mustaqil).
+    if (redis) {
+      try {
+        const listedKey = `signal:listed:${signal.symbol.toUpperCase()}:${signal.side}:${signal.timeframe}`
+        const listed = await redis.set(listedKey, '1', {
+          nx: true,
+          ex: SIGNAL_COOLDOWN_SECONDS,
+        })
+        if (listed) {
+          const record = {
+            side: signal.side,
+            symbol: signal.symbol.toUpperCase(),
+            timeframe: signal.timeframe,
+            entryLow: signal.entryLow,
+            entryHigh: signal.entryHigh,
+            tp: signal.tp,
+            sl: signal.sl,
+            trend: signal.trend || null,
+            rsi: signal.rsi ?? null,
+            createdAt: new Date().toISOString(),
+          }
+          await redis.lpush(RECENT_SIGNALS_KEY, JSON.stringify(record))
+          await redis.ltrim(RECENT_SIGNALS_KEY, 0, RECENT_SIGNALS_LIMIT - 1)
+          listedCount++
+          selected.reason = selected.reason === 'candidate-ready' ? 'listed' : selected.reason
+
+        }
+      } catch (storeErr) {
+        console.error('Failed to store recent signal:', storeErr)
+      }
+    }
+
+    // 2) Telegram — alohida cooldown (bir coin + side uchun 4 soat)
+    const cooldownKey = `signal:cooldown:${signal.symbol.toUpperCase()}:${signal.side}`
     let claimed = false
-    let telegramDelivered = false
 
     try {
       if (!redis) throw new Error('Redis is not configured')
-
-      // Bitta coin uchun yo'nalish va timeframe'dan qat'i nazar 4 soatlik yagona cooldown.
       const claim = await redis.set(cooldownKey, '1', {
         nx: true,
         ex: SIGNAL_COOLDOWN_SECONDS,
       })
 
       if (!claim) {
-        selected.reason = 'suppressed-cooldown'
+        selected.reason = selected.reason === 'listed' ? 'listed-telegram-cooldown' : 'suppressed-cooldown'
         for (const suppressed of candidates.slice(1)) {
           suppressed.reason = 'suppressed-same-coin'
         }
@@ -173,38 +204,16 @@ export async function GET(request: NextRequest) {
       }
       claimed = true
 
-      // Premium ro'yxatiga faqat Telegram'ga muvaffaqiyatli yuborilgan signal yoziladi.
       await sendTelegramSignal(signal)
-      telegramDelivered = true
       selected.telegram = true
       selected.reason = 'sent-selected-timeframe'
       telegramSent++
-
-      const record = {
-        side: signal.side,
-        symbol: signal.symbol.toUpperCase(),
-        timeframe: signal.timeframe,
-        entryLow: signal.entryLow,
-        entryHigh: signal.entryHigh,
-        tp: signal.tp,
-        sl: signal.sl,
-        trend: signal.trend || null,
-        rsi: signal.rsi ?? null,
-        createdAt: new Date().toISOString(),
-      }
-      await redis.lpush(RECENT_SIGNALS_KEY, JSON.stringify(record))
-      await redis.ltrim(RECENT_SIGNALS_KEY, 0, RECENT_SIGNALS_LIMIT - 1)
-      listedCount++
 
       for (const suppressed of candidates.slice(1)) {
         suppressed.reason = 'suppressed-same-coin'
       }
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'unknown error'
-      // Cooldown faqat Telegram xabar yuborilmaganini aniq tasdiqlasa bo'shatiladi.
-      // Network timeout yoki 5xx javobida Telegram xabarni qabul qilgan bo'lishi mumkin;
-      // shu sabab cooldown saqlanadi va dublikat yuborish xavfi bartaraf etiladi.
-      if (claimed && !telegramDelivered && redis && errorMessage.startsWith('TELEGRAM_NOT_SENT:')) {
+      if (claimed && redis) {
         try {
           await redis.del(cooldownKey)
         } catch (releaseError) {
@@ -214,9 +223,9 @@ export async function GET(request: NextRequest) {
         }
       }
       errors.push(
-        `${symbol}: Telegram/recent-signal processing failed: ${errorMessage}`
+        `${symbol}: Telegram/cooldown failed: ${error instanceof Error ? error.message : 'unknown error'}`
       )
-      selected.reason = telegramDelivered ? 'sent-but-recent-store-error' : 'telegram-send-error'
+      selected.reason = 'telegram-send-error'
     }
   }
 
