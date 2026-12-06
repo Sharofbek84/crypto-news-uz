@@ -10,26 +10,6 @@
     "image": "https://cdn.sanity.io/images/s3y3vcno/production/f7aa33aadf0b27d438490630e9b3849c300d2f06-2280x1284.png?auto=format&fit=crop&crop=focalpoint&w=1200&h=675&q=75"
   },
   {
-    "slug": "kriptovalyuta-liquidatsiyalari-4-milliard-dollarga-yetdi",
-    "title": "Kriptovalyuta bozorida 24 soatda 4 milliard dollarlik liquidatsiya qayd etildi",
-    "summary": "CoinGlass ma’lumotlariga ko‘ra, so‘nggi 24 soatda 3,6 milliarddan 4,3 milliard dollargacha leveraged pozitsiyalar yopildi. Long pozitsiyalar asosiy zararni ko‘rdi. Bitcoin, Ethereum, Solana va XRP eng ko‘p ta’sirlangan aktivlar bo‘ldi.",
-    "body": "Kriptovalyuta derivativlari bozorida 2026-yil 5-dekabr kuni katta liquidatsiya to‘lqini kuzatildi. CoinGlass va CryptoSlate ma’lumotlariga ko‘ra, 24 soat ichida 3,62 milliarddan 4,37 milliard dollargacha pozitsiyalar majburiy yopildi. 500 mingdan ortiq treyder zarar ko‘rdi.\n\nLong pozitsiyalar umumiy liquidatsiyaning 85 foizini tashkil etdi. Bitcoin o‘zi 2 milliard dollar atrofida liquidatsiya qildi, Ethereum 600 million, Solana 150 million va XRP 75–80 million dollar atrofida. Bu ko‘rsatkichlar bozorning qanchalik leveraged ekanligini ko‘rsatadi.\n\nSotuv asosan futures bozorida bo‘ldi, spot bozor esa nisbatan kamroq ta’sirlangan. Bu holat leveraged treyderlarning to‘satdan chiqib ketishi natijasida yuzaga kelgan. Qisqa muddatda liquidatsiya hajmi kamayishi kutilmoqda, chunki leverage tozalangan.\n\nBozor kapitalizatsiyasi 1,7 trillion dollar atrofiga tushdi. Qisqa prognozga ko‘ra, agar yangi sotuv bosimi paydo bo‘lmasa, Bitcoin 42 000 dollar atrofida qo‘llab-quvvatlash topishi mumkin. Biroq, ETF chiqimlari davom etsa, yana bir tushish xavfi saqlanib qoladi.\n\nInvestorlar hozirgi ekstremal qo‘rquv sharoitida ehtiyotkorlik bilan harakat qilishlari tavsiya etiladi. Tarixiy ma’lumotlarga ko‘ra, bunday katta liquidatsiyalardan keyin o‘rtacha muddatli tiklanishlar kuzatilgan.\n\nManba: CoinGlass, CryptoSlate, CoinDesk",
-    "url": "https://cryptoslate.com/bitcoin-drops-below-42000-as-two-days-of-crypto-liquidations-top-7-billion/",
-    "source": "GOLDENWEB.UZ",
-    "date": "2026-12-06",
-    "image": "https://cryptoslate.com/wp-content/uploads/2026/12/bitcoin-liquidation-cascade.webp"
-  },
-  {
-    "slug": "spot-bitcoin-etf-lari-ikki-kunda-1-25-milliard-dollar-yoqotdi",
-    "title": "Spot Bitcoin ETF’lari ikki kunda 1,25 milliard dollar chiqim qildi",
-    "summary": "Farside Investors ma’lumotlariga ko‘ra, 3 va 4-dekabr kunlari AQSh spot Bitcoin ETF’laridan jami 1,25 milliard dollar chiqib ketdi. BlackRock IBIT eng katta chiqimni qayd etdi. Bu holat narx tushishini tezlashtirdi.",
-    "body": "AQSh spot Bitcoin birja fondlari (ETF) 2026-yil dekabr boshida kuchli chiqimlar bilan yuzma-yuz keldi. Farside Investors va SoSoValue ma’lumotlariga ko‘ra, 3-dekabrda 715,6 million dollar, 4-dekabrda esa 535,7 million dollar net chiqim qayd etildi. Jami ikki kunda 1,25 milliard dollar bozordan chiqib ketdi.\n\nBlackRock’ning iShares Bitcoin Trust (IBIT) eng katta ulushni oldi — taxminan 948 million dollar. Fidelity FBTC va Grayscale GBTC ham sezilarli chiqimlar qildi. Bu chiqimlar Bitcoin narxining 50 000 dollardan pastga tushishiga mos keldi.\n\nHaftalik miqyosda chiqimlar 1,8 milliard dollarga yetgan. Bu 2024-yildagi ETF’lar ishga tushganidan beri eng katta chiqimlardan biri hisoblanadi. Institutional investorlarning ehtiyotkorlikka o‘tishi bozor kayfiyatini yanada yomonlashtirdi.\n\nQisqa muddatli prognozga ko‘ra, dushanba kuni ETF oqimlari muhim signal beradi. Agar chiqimlar davom etsa, Bitcoin 40 000 dollar atrofiga yana yaqinlashishi mumkin. Aksincha, inflow qaytsa, 46 000 dollar darajasini sinab ko‘rish imkoniyati paydo bo‘ladi.\n\nHozirgi vaqtda ETF’larning o‘rtacha narxi taxminan 84 000 dollar atrofida ekanligi ta’kidlanmoqda, bu esa yuqorida potentsial sotuv bosimi yaratishi mumkin.\n\nManba: Farside Investors, SoSoValue, CoinDesk",
-    "url": "https://www.theblock.co/news/markets/2026-12-04-bitcoin-etfs-shed-716-million-as-volume-spikes-amid-largest-capitulation-day-ever-450147",
-    "source": "GOLDENWEB.UZ",
-    "date": "2026-12-06",
-    "image": "https://cdn.sanity.io/images/s3y3vcno/production/bf5441d88362ae105414a7818250beab4efffa8c-1920x1080.png?auto=format&fit=crop&crop=focalpoint&w=1200&h=675&q=75"
-  },
-  {
     "slug": "ethereum-1300-dollar-atrofiga-tushdi",
     "title": "Ethereum 1 300 dollar atrofiga tushdi, liquidatsiyalar kuchaydi",
     "summary": "Ethereum Bitcoin bilan birga tushdi va 1 300–1 400 dollar oralig‘iga yetdi. 24 soatda 15 foizdan ortiq yo‘qotish qayd etildi. Spot ETH ETF’larida ham chiqimlar kuzatildi.",
@@ -78,6 +58,16 @@
     "source": "GOLDENWEB.UZ",
     "date": "2026-12-06",
     "image": "https://static.bittime.com/cms-static/upload/Harga_GRAM_Turun_Lagi_Setelah_Sempat_Mendekati_USD_1_cbec0813d1.png"
+  },
+  {
+    "slug": "sui-0-53-dollar-atrofiga-tushdi",
+    "title": "Sui (SUI) 0,53 dollar atrofiga tushdi, umumiy bozor bilan",
+    "summary": "Sui tokeni 14 foiz atrofida tushib, 0,53–0,55 dollar oralig‘iga yetdi. Umumiy liquidatsiyalar va Bitcoin tushishi asosiy sabab. Qisqa muddatda 0,50 dollar muhim daraja.\n\nEkosistema faolligi saqlanib qolgan.",
+    "body": "Sui (SUI) 2026-yil 5-dekabr kuni umumiy kriptovalyuta bozoridagi keskin tushish bilan birga pastga ketdi. Turli manbalarga ko‘ra, narx 0,53–0,55 dollar oralig‘ida savdo qilindi, 24 soatda 14 foiz atrofida yo‘qotish qayd etildi. Bozor kapitalizatsiyasi 2,2 milliard dollar atrofida.\n\nSUI’ning tushishi asosan Bitcoin’ning 41 700 dollargacha tushishi va 3,6–4 milliard dollarlik liquidatsiyalar bilan bog‘liq. Sui yuqori tezlik va parallel ishlov berishga ega, lekin leveraged pozitsiyalarda ham ta’sirlangan. Spot bozorda ham sotuv bosimi kuzatildi.\n\nSui’ning Move tilidagi afzalliklari va ekosistem o‘sishi saqlanib qolgan, lekin hozirgi bozor kayfiyati barcha asosiy altcoinlarga salbiy ta’sir qilmoqda. Fear & Greed indeksi ekstremal qo‘rquv zonada, bu qisqa muddatli bosimni kuchaytiradi.\n\nQisqa prognozga ko‘ra, 0,50 dollar darajasi keyingi muhim qo‘llab-quvvatlash. Agar ushlab turilsa va Bitcoin 42 000 dollardan yuqorida qolsa, 0,60 dollar atrofiga qaytish mumkin. Aks holda, yana bir tushish xavfi bor.\n\nInvestorlar umumiy bozor holati va ETF oqimlarini kuzatishlari kerak. Hozirgi volatillik yuqori, shuning uchun ehtiyotkorlik tavsiya etiladi.\n\nManba: CoinGecko, CoinPulseHQ, TokenPost",
+    "url": "https://coinpulsehq.com/markets/",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-06",
+    "image": "https://www.cryptotimes.io/wp-content/uploads/2026/12/Crypto-Market-Bleeds-12.6-in-a-Day-Hitting-1.7T-Market-Cap.jpg"
   },
   {
     "slug": "aptos-rekord-past-darajaga-tushdi",
