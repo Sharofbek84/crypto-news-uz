@@ -3,7 +3,7 @@ import { getRedis } from '@/lib/redis'
 
 export const dynamic = 'force-dynamic'
 
-const RECENT_SIGNALS_KEY = 'signals:recent'
+const PREMIUM_RECENT_SIGNALS_KEY = 'premium:signals:recent'
 
 export type RecentSignal = {
   side: 'BUY' | 'SELL'
@@ -25,7 +25,7 @@ export async function GET() {
       return NextResponse.json({ signals: [], source: 'none' })
     }
 
-    const raw = await redis.lrange(RECENT_SIGNALS_KEY, 0, 9)
+    const raw = await redis.lrange(PREMIUM_RECENT_SIGNALS_KEY, 0, 9)
     const signals: RecentSignal[] = []
 
     for (const item of raw) {
