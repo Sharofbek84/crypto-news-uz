@@ -156,35 +156,7 @@ export default function PremiumAnalyst() {
             <CleanChart candles={data.candles} result={r} coin={coin} interval={interval} />
           </div>
 
-          <section style={{ marginTop: 22, padding: 18, border: '1px solid var(--border, #263244)', borderRadius: 14, background: 'var(--card, #101722)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
-              <h3 style={{ margin: 0, fontSize: 18 }}>Eng yangi 10 ta signal</h3>
-              <span style={{ fontSize: 12, opacity: 0.7 }}>Telegramga yuborilishidan qat’i nazar</span>
-            </div>
-            {recentSignals.length === 0 ? (
-              <p style={{ margin: 0, opacity: 0.7, fontSize: 14 }}>Hozircha yangi signal yo‘q. Yangi texnik BUY/SELL signallari paydo bo‘lgach, shu yerda ko‘rinadi.</p>
-            ) : (
-              <div style={{ display: 'grid', gap: 9 }}>
-                {recentSignals.map((signal, index) => {
-                  const isBuy = signal.side === 'BUY'
-                  const date = signal.createdAt ? new Date(signal.createdAt) : null
-                  return (
-                    <button key={signal.symbol + signal.timeframe + signal.createdAt + index} type="button"
-                      onClick={() => { setCoin(signal.symbol); setInterval(({ H1: '1h', H4: '4h', D1: '1d', W1: '1w' } as Record<string, string>)[signal.timeframe] || '1h') }}
-                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, width: '100%', textAlign: 'left', padding: '11px 12px', borderRadius: 10, border: '1px solid var(--border, #263244)', background: 'rgba(255,255,255,0.025)', color: 'inherit', cursor: 'pointer', flexWrap: 'wrap' }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <strong style={{ color: isBuy ? '#20c878' : '#ff5964', minWidth: 42 }}>{signal.side}</strong>
-                        <strong>{signal.symbol}</strong>
-                        <span style={{ fontSize: 12, opacity: 0.7 }}>{signal.timeframe}</span>
-                      </span>
-                      <span style={{ fontSize: 13 }}>Entry: {money$(signal.entryLow)} – {money$(signal.entryHigh)}</span>
-                      <span style={{ fontSize: 12, opacity: 0.75 }}>{date && Number.isFinite(date.getTime()) ? date.toLocaleString() : ''}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-          </section>
+
 
           <div className="homeAnalysis proAnalysis">
             <div className="proCard">
@@ -271,6 +243,36 @@ export default function PremiumAnalyst() {
             Eslatma: Ushbu tahlil faqat axborot maqsadida. Investitsiya tavsiyasi emas. Savdo qilishdan oldin o'zingiz
             tahlil qiling. Kripto bozorida savdo qilish yuqori riskli faoliyat turi hisoblanadi.
           </p>
+
+          <section style={{ marginTop: 22, padding: 18, border: '1px solid var(--border, #263244)', borderRadius: 14, background: 'var(--card, #101722)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
+              <h3 style={{ margin: 0, fontSize: 18 }}>Eng yangi 10 ta signal</h3>
+              <span style={{ fontSize: 12, opacity: 0.7 }}>Telegramga yuborilishidan qat’i nazar</span>
+            </div>
+            {recentSignals.length === 0 ? (
+              <p style={{ margin: 0, opacity: 0.7, fontSize: 14 }}>Hozircha yangi signal yo‘q. Yangi texnik BUY/SELL signallari paydo bo‘lgach, shu yerda ko‘rinadi.</p>
+            ) : (
+              <div style={{ display: 'grid', gap: 9 }}>
+                {recentSignals.map((signal, index) => {
+                  const isBuy = signal.side === 'BUY'
+                  const date = signal.createdAt ? new Date(signal.createdAt) : null
+                  return (
+                    <button key={signal.symbol + signal.timeframe + signal.createdAt + index} type="button"
+                      onClick={() => { setCoin(signal.symbol); setInterval(({ H1: '1h', H4: '4h', D1: '1d', W1: '1w' } as Record<string, string>)[signal.timeframe] || '1h') }}
+                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, width: '100%', textAlign: 'left', padding: '11px 12px', borderRadius: 10, border: '1px solid var(--border, #263244)', background: 'rgba(255,255,255,0.025)', color: 'inherit', cursor: 'pointer', flexWrap: 'wrap' }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <strong style={{ color: isBuy ? '#20c878' : '#ff5964', minWidth: 42 }}>{signal.side}</strong>
+                        <strong>{signal.symbol}</strong>
+                        <span style={{ fontSize: 12, opacity: 0.7 }}>{signal.timeframe}</span>
+                      </span>
+                      <span style={{ fontSize: 13 }}>Entry: {money$(signal.entryLow)} – {money$(signal.entryHigh)}</span>
+                      <span style={{ fontSize: 12, opacity: 0.75 }}>{date && Number.isFinite(date.getTime()) ? date.toLocaleString() : ''}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </section>
         </>
       )}
     </section>
