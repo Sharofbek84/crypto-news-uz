@@ -41,8 +41,17 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
 
   const swing = lastSwingLevels(candles)
 
+  // NEUTRAL trendda EMA20/EMA50 yo'nalishi RSI bilan zid bo'lsa,
+  // EMA yo'nalishi ustuvor: bearish EMA + RSI > 50 = SELL;
+  // bullish EMA + RSI < 50 = BUY.
+  if (trend === 'NEUTRAL' && e20 < e50 && r > 50) {
+    side = 'SELL'
+    neutralTone = 'caution'
+  } else if (trend === 'NEUTRAL' && e20 > e50 && r < 50) {
+    side = 'BUY'
+    neutralTone = 'caution'
   // Divergensiya — RSI 50 filtri (bullish > 50, bearish < 50)
-  if (
+  } else if (
     divergence?.type === 'bullish' &&
     r > 50 &&
     (!swing || last >= swing.low)
@@ -88,8 +97,9 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
       side = 'SELL'
       neutralTone = 'caution'
     } else {
-      // EMA stack yo'q yoki RSI mos emas: RSI ≥ 50 = BUY, aks holda SELL
-      side = r >= 50 ? 'BUY' : 'SELL'
+      // EMA stack bo'lsa, RSI bilan mos kelmasa ham EMA yo'nalishi ustuvor.
+      // Faqat EMA20 va EMA50 teng bo'lsa RSI zaxira mezoni bo'ladi.
+      side = emaBullStack ? 'BUY' : emaBearStack ? 'SELL' : r >= 50 ? 'BUY' : 'SELL'
       neutralTone = 'caution'
     }
   }
