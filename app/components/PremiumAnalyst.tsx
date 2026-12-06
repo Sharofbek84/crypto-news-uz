@@ -69,8 +69,7 @@ export default function PremiumAnalyst() {
   const urlSymbol = (searchParams.get('symbol') || '').toUpperCase()
   const urlInterval = searchParams.get('interval') || ''
   const initial = coins.includes(urlSymbol) ? urlSymbol : 'BTC'
-  const validIntervals = intervals.map(([value]) => value) as string[]
-  const initialInterval = validIntervals.includes(urlInterval) ? urlInterval : '1h'
+  const initialInterval = intervals.some(([value]) => value === urlInterval) ? urlInterval : '1h'
   const [coin, setCoin] = useState(initial)
   const [interval, setInterval] = useState(initialInterval)
   const [data, setData] = useState<any>(null)
@@ -79,7 +78,7 @@ export default function PremiumAnalyst() {
 
   useEffect(() => {
     if (coins.includes(urlSymbol) && urlSymbol !== coin) setCoin(urlSymbol)
-    if (validIntervals.includes(urlInterval) && urlInterval !== interval) setInterval(urlInterval)
+    if (intervals.some(([value]) => value === urlInterval) && urlInterval !== interval) setInterval(urlInterval)
   }, [urlSymbol, urlInterval])
 
   async function load() {
