@@ -6,8 +6,8 @@ const COINS = ['BTC', 'ETH', 'LTC', 'SOL', 'BNB', 'NEAR', 'GRAM', 'SUI', 'APT', 
 const INTERVALS = ['1h', '4h', '1d'] as const
 const CONCURRENCY = 4
 const SIGNAL_COOLDOWN_SECONDS = 4 * 60 * 60
-const RECENT_SIGNALS_KEY = 'signals:recent'
-const RECENT_SIGNALS_LIMIT = 20
+const PREMIUM_RECENT_SIGNALS_KEY = 'premium:signals:recent'
+const PREMIUM_RECENT_SIGNALS_LIMIT = 10
 
 async function scanOne(baseUrl: string, symbol: string, interval: string, secret: string) {
   const url = new URL('/api/analyze', baseUrl)
@@ -147,44 +147,46 @@ export async function GET(request: NextRequest) {
 
   const redis = getRedis()
 
+  // Premium history is independent from Telegram delivery and cooldowns.
+  // Store every fresh technical candidate, including non-selected timeframes.
+  if (redis) {
+    for (const item of completed) {
+      const signal = item.signal
+      if (!signal) continue
+      try {
+        const listedKey = `premium:signal:listed:${signal.symbol.toUpperCase()}:${signal.side}:${signal.timeframe}`
+        const listed = await redis.set(listedKey, '1', {
+          nx: true,
+          ex: SIGNAL_COOLDOWN_SECONDS,
+        })
+        if (!listed) continue
+        const record = {
+          side: signal.side,
+          symbol: signal.symbol.toUpperCase(),
+          timeframe: signal.timeframe,
+          entryLow: signal.entryLow,
+          entryHigh: signal.entryHigh,
+          tp: signal.tp,
+          sl: signal.sl,
+          trend: signal.trend || null,
+          rsi: signal.rsi ?? null,
+          createdAt: new Date().toISOString(),
+        }
+        await redis.lpush(PREMIUM_RECENT_SIGNALS_KEY, JSON.stringify(record))
+        await redis.ltrim(PREMIUM_RECENT_SIGNALS_KEY, 0, PREMIUM_RECENT_SIGNALS_LIMIT - 1)
+        listedCount++
+      } catch (storeErr) {
+        console.error('Failed to store Premium recent signal:', storeErr)
+      }
+    }
+  }
+
   for (const entry of selectedByCoin) {
     const { symbol, candidates } = entry
     const selected = candidates[0]
     const signal = selected.signal!
 
-    // 1) Yangi signalni recent listga yozish + web push (Telegram dan mustaqil).
-    if (redis) {
-      try {
-        const listedKey = `signal:listed:${signal.symbol.toUpperCase()}:${signal.side}:${signal.timeframe}`
-        const listed = await redis.set(listedKey, '1', {
-          nx: true,
-          ex: SIGNAL_COOLDOWN_SECONDS,
-        })
-        if (listed) {
-          const record = {
-            side: signal.side,
-            symbol: signal.symbol.toUpperCase(),
-            timeframe: signal.timeframe,
-            entryLow: signal.entryLow,
-            entryHigh: signal.entryHigh,
-            tp: signal.tp,
-            sl: signal.sl,
-            trend: signal.trend || null,
-            rsi: signal.rsi ?? null,
-            createdAt: new Date().toISOString(),
-          }
-          await redis.lpush(RECENT_SIGNALS_KEY, JSON.stringify(record))
-          await redis.ltrim(RECENT_SIGNALS_KEY, 0, RECENT_SIGNALS_LIMIT - 1)
-          listedCount++
-          selected.reason = selected.reason === 'candidate-ready' ? 'listed' : selected.reason
-
-        }
-      } catch (storeErr) {
-        console.error('Failed to store recent signal:', storeErr)
-      }
-    }
-
-    // 2) Telegram — alohida cooldown (bir coin + side uchun 4 soat)
+    // Telegram delivery uses its own independent cooldown and deduplication.
     const cooldownKey = `signal:cooldown:${signal.symbol.toUpperCase()}:${signal.side}`
     let claimed = false
 
