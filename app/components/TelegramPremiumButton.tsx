@@ -6,7 +6,7 @@ import Link from 'next/link'
 type RecentSignal = {
   side: 'BUY' | 'SELL'
   symbol: string
-  timeframe: 'H1' | 'H4' | 'D1'
+  timeframe: 'H1' | 'H4' | 'D1' | 'W1'
   entryLow: number
   entryHigh: number
   tp: number[]
@@ -244,7 +244,7 @@ export default function TelegramPremiumButton() {
                       >
                         <td style={{ padding: '9px 8px 9px 0' }}>
                           <Link
-                            href={`/premium?symbol=${s.symbol}`}
+                            href={`/premium?symbol=${encodeURIComponent(s.symbol)}&interval=${({ H1: '1h', H4: '4h', D1: '1d', W1: '1w' } as const)[s.timeframe] || '1h'}`}
                             style={{
                               color: '#f0b90b',
                               fontWeight: 700,
