@@ -67,16 +67,20 @@ function bullishSellLevels(r: AnalysisLevels): number[] {
 export default function PremiumAnalyst() {
   const searchParams = useSearchParams()
   const urlSymbol = (searchParams.get('symbol') || '').toUpperCase()
+  const urlInterval = searchParams.get('interval') || ''
   const initial = coins.includes(urlSymbol) ? urlSymbol : 'BTC'
+  const validIntervals = intervals.map(([value]) => value) as string[]
+  const initialInterval = validIntervals.includes(urlInterval) ? urlInterval : '1h'
   const [coin, setCoin] = useState(initial)
-  const [interval, setInterval] = useState('1h')
+  const [interval, setInterval] = useState(initialInterval)
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
     if (coins.includes(urlSymbol) && urlSymbol !== coin) setCoin(urlSymbol)
-  }, [urlSymbol])
+    if (validIntervals.includes(urlInterval) && urlInterval !== interval) setInterval(urlInterval)
+  }, [urlSymbol, urlInterval])
 
   async function load() {
     setLoading(true)
