@@ -44,6 +44,8 @@ async function scanOne(baseUrl: string, symbol: string, interval: string, secret
           sl: number
           trend?: string
           rsi?: number
+          eventId?: string
+          eventType?: 'EMA20_PULLBACK'
         }
       }
     | null
@@ -92,6 +94,8 @@ export async function GET(request: NextRequest) {
       sl: number
       trend?: string
       rsi?: number
+      eventId?: string
+      eventType?: 'EMA20_PULLBACK'
     }
   }> = []
   const errors: string[] = []
@@ -136,6 +140,7 @@ export async function GET(request: NextRequest) {
   candidatesByCoin.forEach((candidates) => {
     candidates.sort(
       (a, b) =>
+        Number(Boolean(b.signal!.eventId)) - Number(Boolean(a.signal!.eventId)) ||
         timeframePriority[b.signal!.timeframe] - timeframePriority[a.signal!.timeframe]
     )
   })
@@ -154,7 +159,9 @@ export async function GET(request: NextRequest) {
       const signal = item.signal
       if (!signal) continue
       try {
-        const listedKey = `premium:signal:listed:${signal.symbol.toUpperCase()}:${signal.side}:${signal.timeframe}`
+        const listedKey = signal.eventId
+          ? `premium:signal:event:${signal.eventId}`
+          : `premium:signal:listed:${signal.symbol.toUpperCase()}:${signal.side}:${signal.timeframe}`
         const listed = await redis.set(listedKey, '1', {
           nx: true,
           ex: SIGNAL_COOLDOWN_SECONDS,
