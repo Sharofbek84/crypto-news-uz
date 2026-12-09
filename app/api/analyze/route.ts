@@ -210,14 +210,20 @@ async function notifyTelegramForNewSignal(
   if (closedCandles.length < 60) return { tracked: false, telegram: false, reason: 'few-candles' }
 
   const current = analyze(closedCandles, interval)
+  let signalSide: 'BUY' | 'SELL' = current.side
+  let signalLevels = {
+    entryLow: current.entryLow,
+    entryHigh: current.entryHigh,
+    tp: current.tp,
+    invalidation: current.invalidation,
+  }
   const previousCandles = closedCandles.slice(0, -1)
   if (previousCandles.length < 60) return { tracked: false, telegram: false, reason: 'few-prev' }
 
   const previous = analyze(previousCandles, interval)
 
-  // H1 signallari uchun H4 yo'nalishi mutlaq ustun:
-  // H1 EMA/RSI holati, jumladan RSI 30/70 qaytishi, H4 filtrini chetlab o'tmaydi.
-  // H4 shamining yopilmagan oxirgi candle'i hisobga olinmaydi.
+  // H1 va D1 signal yo'nalishini H4 ning yopilgan shamlar asosidagi yakuniy tomoni belgilaydi.
+  // TF o'z signal hodisasini aniqlaydi, ammo yuboriladigan yo'nalish va darajalar H4 bilan moslanadi.
   if (interval === '1h' || interval === '1d') {
     const h4CandlesRaw = await fetchGate(symbol, '4h')
     const h4Candles = h4CandlesRaw.length > 1 ? h4CandlesRaw.slice(0, -1) : h4CandlesRaw
@@ -226,15 +232,16 @@ async function notifyTelegramForNewSignal(
     }
 
     const h4 = analyze(h4Candles, '4h')
-    // H1 yo'nalishini H4 analizining yakuniy SIGNAL tomoni belgilaydi.
-    // H4 trend, EMA yoki RSI qaytishi qanday bo'lishidan qat'i nazar h4.side ustun.
-    const allowedSide: 'BUY' | 'SELL' = h4.side
-    if (current.side !== allowedSide) {
-      return {
-        tracked: false,
-        telegram: false,
-        reason: `${interval === '1h' ? 'h1' : 'd1'}-blocked-by-h4-${allowedSide.toLowerCase()}`,
-      }
+    signalSide = h4.side
+    const lastPrice = closedCandles.at(-1)?.close ?? 0
+    const alignedLevels = signalSide === 'SELL'
+      ? shortLevels(closedCandles, lastPrice, interval)
+      : longLevels(closedCandles, lastPrice, interval)
+    signalLevels = {
+      entryLow: alignedLevels.entryLow,
+      entryHigh: alignedLevels.entryHigh,
+      tp: alignedLevels.tp,
+      invalidation: alignedLevels.invalidation,
     }
   }
 
@@ -246,13 +253,13 @@ async function notifyTelegramForNewSignal(
   const timeframe = (interval === '1h' ? 'H1' : interval === '4h' ? 'H4' : 'D1') as 'H1' | 'H4' | 'D1'
 
   const signal = {
-    side: current.side,
+    side: signalSide,
     symbol,
     timeframe,
-    entryLow: current.entryLow,
-    entryHigh: current.entryHigh,
-    tp: [current.tp[0], current.tp[1], current.tp[2]],
-    sl: current.invalidation,
+    entryLow: signalLevels.entryLow,
+    entryHigh: signalLevels.entryHigh,
+    tp: [signalLevels.tp[0], signalLevels.tp[1], signalLevels.tp[2]],
+    sl: signalLevels.invalidation,
     trend: current.trend,
     rsi: current.rsi,
   }
