@@ -392,16 +392,21 @@ export async function GET(req: NextRequest) {
 
     // H1, D1 va W1 grafiklarida faqat H4 yo'nalishiga mos EMA20 pullback belgisi ko'rsatiladi.
     // H4 grafigida esa o'z timeframe'ining pullback belgisi saqlanadi.
-    if (interval !== '4h' && result.emaPullback) {
-      const h4ForMarkerRaw = await fetchGate(symbol, '4h')
-      const h4ForMarker = h4ForMarkerRaw.length > 1
-        ? h4ForMarkerRaw.slice(0, -1)
-        : h4ForMarkerRaw
-      if (h4ForMarker.length >= 60) {
-        const h4MarkerDirection = analyze(h4ForMarker, '4h').side
-        if (result.emaPullback.type !== h4MarkerDirection) {
-          result = { ...result, emaPullback: null }
+    if (result.emaPullback) {
+      let h4MarkerDirection: 'BUY' | 'SELL' | null = null
+      if (interval === '4h') {
+        h4MarkerDirection = result.side
+      } else {
+        const h4ForMarkerRaw = await fetchGate(symbol, '4h')
+        const h4ForMarker = h4ForMarkerRaw.length > 1
+          ? h4ForMarkerRaw.slice(0, -1)
+          : h4ForMarkerRaw
+        if (h4ForMarker.length >= 60) {
+          h4MarkerDirection = analyze(h4ForMarker, '4h').side
         }
+      }
+      if (h4MarkerDirection && result.emaPullback.type !== h4MarkerDirection) {
+        result = { ...result, emaPullback: null }
       }
     }
 
