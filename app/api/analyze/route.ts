@@ -221,7 +221,12 @@ async function notifyTelegramForNewSignal(
   }
 
   // H1 + NEUTRAL trend — Telegramga yuborilmaydi
-  if (interval === '1h' && current.trend === 'NEUTRAL') {
+  const hasH1RsiExtremeReversal =
+    interval === '1h' &&
+    ((previous.rsi < 30 && current.rsi >= 30) ||
+      (previous.rsi > 70 && current.rsi <= 70))
+
+  if (interval === '1h' && current.trend === 'NEUTRAL' && !hasH1RsiExtremeReversal) {
     return { tracked: false, telegram: false, reason: 'h1-neutral' }
   }
 
