@@ -256,11 +256,31 @@ export async function GET(req: NextRequest) {
             tp: levels.tp,
             support: levels.support,
             resistance: levels.resistance,
-            summary:
-              `H1 yo'nalishi H4 filtri bilan moslashtirildi: H4 ${h4AllowedSide}. ` +
-              `H1 dagi EMA/RSI qarama-qarshi ko'rsatgan bo'lsa ham, H4 yo'nalishi ustun. ` +
-              `Kirish: ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)}; ` +
-              `bekor bo'lish darajasi: ${fmt(levels.invalidation)}.`,
+            // ASOSIY XULOSA H1 ning o'z trendini saqlaydi; faqat signal tomoni va
+            // unga mos narx darajalari H4 filtri bo'yicha olinadi.
+            summary: h4AllowedSide === 'SELL'
+              ? result.trend === 'NEUTRAL'
+                ? `H1 grafikda trend NEUTRAL, biroq bearish momentum belgilari mavjud. ` +
+                  `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, pasayish ehtimoli bor. ` +
+                  `Agar narx ${fmt(levels.invalidation)} dan yuqorisida yopilsa, signal bekor bo'ladi.`
+                : result.trend === 'BEARISH'
+                  ? `H1 grafikda trend BEARISH. ` +
+                    `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, pasayish ehtimoli bor. ` +
+                    `Agar narx ${fmt(levels.invalidation)} dan yuqorisida yopilsa, signal bekor bo'ladi.`
+                  : `H1 grafikda trend BULLISH, biroq H4 filtri SELL yo'nalishini belgiladi. ` +
+                    `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, pasayish ehtimoli bor. ` +
+                    `Agar narx ${fmt(levels.invalidation)} dan yuqorisida yopilsa, signal bekor bo'ladi.`
+              : result.trend === 'NEUTRAL'
+                ? `H1 grafikda trend NEUTRAL, biroq bullish momentum belgilari mavjud. ` +
+                  `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, o'sish ehtimoli bor. ` +
+                  `Agar narx ${fmt(levels.invalidation)} dan pastida yopilsa, signal bekor bo'ladi.`
+                : result.trend === 'BULLISH'
+                  ? `H1 grafikda trend BULLISH. ` +
+                    `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, o'sish ehtimoli bor. ` +
+                    `Agar narx ${fmt(levels.invalidation)} dan pastida yopilsa, signal bekor bo'ladi.`
+                  : `H1 grafikda trend BEARISH, biroq H4 filtri BUY yo'nalishini belgiladi. ` +
+                    `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, o'sish ehtimoli bor. ` +
+                    `Agar narx ${fmt(levels.invalidation)} dan pastida yopilsa, signal bekor bo'ladi.`,
           }
         }
       }
