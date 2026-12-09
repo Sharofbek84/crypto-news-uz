@@ -149,7 +149,7 @@ export default function HomeAnalyst(){
   async function load(){
     setLoading(true);setError('')
     try{
-      const r=await fetch('/api/analyze?symbol='+coin+'&interval='+interval)
+      const r=await fetch('/api/analyze?symbol='+coin+'&interval='+interval, { cache: 'no-store' })
       const j=await r.json()
       if(!r.ok)throw new Error(j.error||'Market data xatosi')
       setData(j)
