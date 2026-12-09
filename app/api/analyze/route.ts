@@ -266,7 +266,7 @@ export async function GET(req: NextRequest) {
         else if (h4.ema20 > h4.ema50) h4AllowedSide = 'BUY'
         else if (h4.ema20 < h4.ema50) h4AllowedSide = 'SELL'
 
-        if (h4AllowedSide && result.side !== h4AllowedSide) {
+        if (h4AllowedSide) {
           const lastPrice = candles.at(-1)?.close ?? 0
           const levels = h4AllowedSide === 'SELL'
             ? shortLevels(candles, lastPrice, '1h')
@@ -338,7 +338,7 @@ export async function GET(req: NextRequest) {
       result,
       signalNotify,
       generatedAt: new Date().toISOString(),
-    })
+    }, { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate', Pragma: 'no-cache', Expires: '0' } })
   } catch (e: any) {
     return NextResponse.json(
       { error: e?.message || "Market data serveriga ulanib bo'lmadi." },
