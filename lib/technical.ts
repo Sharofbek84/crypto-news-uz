@@ -41,16 +41,32 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
 
   const swing = lastSwingLevels(candles)
 
-  // NEUTRAL trendda EMA20/EMA50 yo'nalishi RSI bilan zid bo'lsa,
-  // EMA yo'nalishi ustuvor: bearish EMA + RSI > 50 = SELL;
-  // bullish EMA + RSI < 50 = BUY.
-  if (trend === 'NEUTRAL' && e20 < e50 && r > 50) {
+  // RSI divergensiya neytral trendda EMA20/EMA50 yo'nalishidan ustun.
+  // Divergensiya signali mavjud bo'lsa, avval RSI tasdig'i va swing sharti tekshiriladi.
+  if (
+    trend === 'NEUTRAL' &&
+    divergence?.type === 'bullish' &&
+    r > 50 &&
+    (!swing || last >= swing.low)
+  ) {
+    side = 'BUY'
+    neutralTone = 'caution'
+  } else if (
+    trend === 'NEUTRAL' &&
+    divergence?.type === 'bearish' &&
+    r < 50 &&
+    (!swing || last <= swing.high)
+  ) {
+    side = 'SELL'
+    neutralTone = 'caution'
+  // NEUTRAL trendda divergence tasdiqlanmasa, EMA20/EMA50 yo'nalishi qo'llanadi.
+  } else if (trend === 'NEUTRAL' && e20 < e50 && r > 50) {
     side = 'SELL'
     neutralTone = 'caution'
   } else if (trend === 'NEUTRAL' && e20 > e50 && r < 50) {
     side = 'BUY'
     neutralTone = 'caution'
-  // Divergensiya — RSI 50 filtri (bullish > 50, bearish < 50)
+  // Boshqa trend holatlarida ham RSI divergensiya tasdig'i ishlaydi.
   } else if (
     divergence?.type === 'bullish' &&
     r > 50 &&
