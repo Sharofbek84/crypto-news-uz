@@ -250,6 +250,48 @@ export async function GET(req: NextRequest) {
     const { candles, provider } = await fetchMarketData(symbol, interval)
     let result = analyze(candles, interval)
 
+    // Saytdagi H1 grafik natijasi ham Telegram skaneri kabi H4 yo'nalishiga bo'ysunadi.
+    // H4 ning yopilmagan oxirgi shamini hisobga olmaymiz.
+    if (interval === '1h') {
+      const h4Raw = await fetchGate(symbol, '4h')
+      const h4Candles = h4Raw.length > 1 ? h4Raw.slice(0, -1) : h4Raw
+      if (h4Candles.length >= 60) {
+        const h4 = analyze(h4Candles, '4h')
+        let h4AllowedSide: 'BUY' | 'SELL' | null = null
+
+        if (h4.trend === 'BULLISH') h4AllowedSide = 'BUY'
+        else if (h4.trend === 'BEARISH') h4AllowedSide = 'SELL'
+        else if (h4.divergence?.type === 'bullish') h4AllowedSide = 'BUY'
+        else if (h4.divergence?.type === 'bearish') h4AllowedSide = 'SELL'
+        else if (h4.ema20 > h4.ema50) h4AllowedSide = 'BUY'
+        else if (h4.ema20 < h4.ema50) h4AllowedSide = 'SELL'
+
+        if (h4AllowedSide && result.side !== h4AllowedSide) {
+          const lastPrice = candles.at(-1)?.close ?? 0
+          const levels = h4AllowedSide === 'SELL'
+            ? shortLevels(candles, lastPrice, '1h')
+            : longLevels(candles, lastPrice, '1h')
+
+          result = {
+            ...result,
+            side: h4AllowedSide,
+            signalTone: 'caution',
+            entryLow: levels.entryLow,
+            entryHigh: levels.entryHigh,
+            invalidation: levels.invalidation,
+            tp: levels.tp,
+            support: levels.support,
+            resistance: levels.resistance,
+            summary:
+              `H1 yo'nalishi H4 filtri bilan moslashtirildi: H4 ${h4AllowedSide}. ` +
+              `H1 dagi EMA/RSI qarama-qarshi ko'rsatgan bo'lsa ham, H4 yo'nalishi ustun. ` +
+              `Kirish: ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)}; ` +
+              `bekor bo'lish darajasi: ${fmt(levels.invalidation)}.`,
+          }
+        }
+      }
+    }
+
     // W1 NEUTRAL bo'lsa — D1 EMA yo'nalishiga yumshoq moslash
     if (interval === '1w') {
       result = await applyD1EmaToW1IfNeutral(symbol, candles, result)
