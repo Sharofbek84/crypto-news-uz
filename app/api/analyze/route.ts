@@ -64,7 +64,9 @@ async function applyD1EmaToW1IfNeutral(
     const d1Candles = await fetchGate(symbol, '1d')
     if (d1Candles.length < 60) return w1Result
 
-    const d1 = analyze(d1Candles, '1d')
+    const closedD1Candles = d1Candles.length > 1 ? d1Candles.slice(0, -1) : d1Candles
+    if (closedD1Candles.length < 60) return w1Result
+    const d1 = analyze(closedD1Candles, '1d')
     const d1Bull = d1.ema20 > d1.ema50
     const d1Bear = d1.ema20 < d1.ema50
     if (!d1Bull && !d1Bear) return w1Result
@@ -228,9 +230,9 @@ export async function GET(req: NextRequest) {
 
   try {
     const { candles, provider } = await fetchMarketData(symbol, interval)
-    // H4 grafik signali va Premium skaner bir xil yopilgan shamlar asosida hisoblansin.
-    // Ochiq H4 sham narx o'zgarishi bilan BUY/SELL ni vaqtincha almashtirib yubormasin.
-    const analysisCandles = interval === '4h' && candles.length > 1 ? candles.slice(0, -1) : candles
+    // Barcha timeframe grafik tahlili faqat yopilgan shamlar asosida hisoblansin.
+    // Ochiq sham narx o'zgarishi bilan BUY/SELL yo'nalishini vaqtincha almashtirmasin.
+    const analysisCandles = candles.length > 1 ? candles.slice(0, -1) : candles
     let result = analyze(analysisCandles, interval)
 
     // Saytdagi H1 grafik natijasi ham Telegram skaneri kabi H4 yo'nalishiga bo'ysunadi.
@@ -244,10 +246,10 @@ export async function GET(req: NextRequest) {
         const h4AllowedSide: 'BUY' | 'SELL' = h4.side
 
         {
-          const lastPrice = candles.at(-1)?.close ?? 0
+          const lastPrice = analysisCandles.at(-1)?.close ?? 0
           const levels = h4AllowedSide === 'SELL'
-            ? shortLevels(candles, lastPrice, '1h')
-            : longLevels(candles, lastPrice, '1h')
+            ? shortLevels(analysisCandles, lastPrice, '1h')
+            : longLevels(analysisCandles, lastPrice, '1h')
 
           result = {
             ...result,
@@ -291,7 +293,7 @@ export async function GET(req: NextRequest) {
 
     // W1 NEUTRAL bo'lsa — D1 EMA yo'nalishiga yumshoq moslash
     if (interval === '1w') {
-      result = await applyD1EmaToW1IfNeutral(symbol, candles, result)
+      result = await applyD1EmaToW1IfNeutral(symbol, analysisCandles, result)
     }
 
     const scannerSecret = process.env.CRON_SECRET
