@@ -53,46 +53,14 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
   if (rsiExtremeReversal) {
     side = rsiExtremeReversal
     neutralTone = 'caution'
-  // RSI divergensiya neytral trendda EMA20/EMA50 yo'nalishidan ustun.
-  // Divergensiya signali mavjud bo'lsa, avval RSI tasdig'i va swing sharti tekshiriladi.
-  } else if (
-    trend === 'NEUTRAL' &&
-    divergence?.type === 'bullish' &&
-    r > 50 &&
-    (!swing || last >= swing.low)
-  ) {
-    side = 'BUY'
-    neutralTone = 'caution'
-  } else if (
-    trend === 'NEUTRAL' &&
-    divergence?.type === 'bearish' &&
-    r < 50 &&
-    (!swing || last <= swing.high)
-  ) {
-    side = 'SELL'
-    neutralTone = 'caution'
-  // NEUTRAL trendda divergence tasdiqlanmasa, EMA20/EMA50 yo'nalishi qo'llanadi.
+  // RSI divergence faqat tahliliy ma'lumot; BUY/SELL yo'nalishini ustuvor o'zgartirmaydi.
   } else if (trend === 'NEUTRAL' && e20 < e50 && r > 50) {
     side = 'SELL'
     neutralTone = 'caution'
   } else if (trend === 'NEUTRAL' && e20 > e50 && r < 50) {
     side = 'BUY'
     neutralTone = 'caution'
-  // Boshqa trend holatlarida ham RSI divergensiya tasdig'i ishlaydi.
-  } else if (
-    divergence?.type === 'bullish' &&
-    r > 50 &&
-    (!swing || last >= swing.low)
-  ) {
-    side = 'BUY'
-    neutralTone = trend === 'NEUTRAL' ? 'caution' : null
-  } else if (
-    divergence?.type === 'bearish' &&
-    r < 50 &&
-    (!swing || last <= swing.high)
-  ) {
-    side = 'SELL'
-    neutralTone = trend === 'NEUTRAL' ? 'caution' : null
+  // Divergence natijasi qaytariladi, ammo signal tomonini belgilamaydi.
   } else if (trend === 'BEARISH') {
     side = 'SELL'
   } else if (trend === 'BULLISH') {
