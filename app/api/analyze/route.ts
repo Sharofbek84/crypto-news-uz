@@ -170,6 +170,42 @@ async function notifyTelegramForNewSignal(
 
   const previous = analyze(previousCandles, interval)
 
+  // H1 signallari H4 yo'nalishi bilan filtrlanadi.
+  // H4 shamining yopilmagan oxirgi candle'i hisobga olinmaydi.
+  if (interval === '1h') {
+    const h4CandlesRaw = await fetchGate(symbol, '4h')
+    const h4Candles = h4CandlesRaw.length > 1 ? h4CandlesRaw.slice(0, -1) : h4CandlesRaw
+    if (h4Candles.length < 60) {
+      return { tracked: false, telegram: false, reason: 'h4-filter-insufficient-data' }
+    }
+
+    const h4 = analyze(h4Candles, '4h')
+    let allowedSide: 'BUY' | 'SELL' | null = null
+
+    if (h4.trend === 'BULLISH') {
+      allowedSide = 'BUY'
+    } else if (h4.trend === 'BEARISH') {
+      allowedSide = 'SELL'
+    } else if (h4.ema20 > h4.ema50) {
+      // H4 NEUTRAL: EMA20 > EMA50 bo'lsa faqat BUY.
+      allowedSide = 'BUY'
+    } else if (h4.ema20 < h4.ema50) {
+      // H4 NEUTRAL: EMA20 < EMA50 bo'lsa faqat SELL.
+      allowedSide = 'SELL'
+    }
+
+    if (!allowedSide) {
+      return { tracked: false, telegram: false, reason: 'h4-neutral-ema-equal' }
+    }
+    if (current.side !== allowedSide) {
+      return {
+        tracked: false,
+        telegram: false,
+        reason: `h1-blocked-by-h4-${allowedSide.toLowerCase()}`,
+      }
+    }
+  }
+
   // H1 + NEUTRAL trend — Telegramga yuborilmaydi
   if (interval === '1h' && current.trend === 'NEUTRAL') {
     return { tracked: false, telegram: false, reason: 'h1-neutral' }
