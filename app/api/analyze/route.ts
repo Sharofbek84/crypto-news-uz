@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { analyze, Candle } from '@/lib/technical'
-import { longLevels, shortLevels, fmt } from '@/lib/technical-helpers'
+import { longLevels, shortLevels, fmt, detectEmaPullback } from '@/lib/technical-helpers'
 
 const ALIASES: Record<string, string> = {
   BTC: 'BTC', ETH: 'ETH', LTC: 'LTC', SOL: 'SOL', BNB: 'BNB', NEAR: 'NEAR', GRAM: 'GRAM', SUI: 'SUI', APT: 'APT', ATOM: 'ATOM', XAUT: 'XAUT', XRP: 'XRP', XLM: 'XLM', TRX: 'TRX', HYPE: 'HYPE', BCH: 'BCH', ZEC: 'ZEC', LINK: 'LINK', AVAX: 'AVAX', ONDO: 'ONDO', WLD: 'WLD',
@@ -201,6 +201,8 @@ async function notifyTelegramForNewSignal(
     sl: number
     trend?: string
     rsi?: number
+    eventId?: string
+    eventType?: 'EMA20_PULLBACK'
   }
 }> {
   if (!TELEGRAM_INTERVALS.has(interval)) return { tracked: false, telegram: false, reason: 'interval' }
@@ -245,9 +247,30 @@ async function notifyTelegramForNewSignal(
     }
   }
 
-  // Faqat side o'zgarganda (BUY↔SELL)
-  if (current.side === previous.side) {
+  // H4 da EMA20 dan tasdiqlangan qaytish alohida signal hodisasi hisoblanadi.
+  // Faqat oxirgi YOPILGAN sham tekshiriladi; bir shamdagi hodisa eventId bilan dedupe qilinadi.
+  const h4Pullback = interval === '4h'
+    ? detectEmaPullback(closedCandles, { lookback: 1, cooldown: 0 })
+    : null
+  const isH4PullbackEvent = Boolean(h4Pullback && h4Pullback.index === closedCandles.length - 1)
+
+  // Boshqa TFlar uchun avvalgi BUY↔SELL almashish qoidasi o'zgarishsiz qoladi.
+  if (!isH4PullbackEvent && current.side === previous.side) {
     return { tracked: false, telegram: false, reason: 'same-side' }
+  }
+
+  if (isH4PullbackEvent && h4Pullback) {
+    signalSide = h4Pullback.type
+    const lastPrice = closedCandles.at(-1)?.close ?? 0
+    const pullbackLevels = signalSide === 'SELL'
+      ? shortLevels(closedCandles, lastPrice, '4h')
+      : longLevels(closedCandles, lastPrice, '4h')
+    signalLevels = {
+      entryLow: pullbackLevels.entryLow,
+      entryHigh: pullbackLevels.entryHigh,
+      tp: pullbackLevels.tp,
+      invalidation: pullbackLevels.invalidation,
+    }
   }
 
   const timeframe = (interval === '1h' ? 'H1' : interval === '4h' ? 'H4' : 'D1') as 'H1' | 'H4' | 'D1'
@@ -262,6 +285,10 @@ async function notifyTelegramForNewSignal(
     sl: signalLevels.invalidation,
     trend: current.trend,
     rsi: current.rsi,
+    ...(isH4PullbackEvent ? {
+      eventId: `${symbol.toUpperCase()}:4h:${signalSide}:${closedCandles.at(-1)?.time ?? 0}`,
+      eventType: 'EMA20_PULLBACK' as const,
+    } : {}),
   }
 
   // Jo'natishni scanner markazlashgan holda boshqaradi: bir coin uchun
