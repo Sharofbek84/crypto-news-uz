@@ -136,6 +136,49 @@ async function applyD1EmaToW1IfNeutral(
 }
 
 /**
+ * D1/W1 grafik signali H4 ning yopilgan shamlar asosidagi yakuniy yo'nalishiga moslanadi.
+ * ASOSIY XULOSA (summary) matni ataylab o'zgartirilmaydi.
+ */
+async function alignHigherTimeframeToH4(
+  symbol: string,
+  interval: '1d' | '1w',
+  candles: Candle[],
+  result: ReturnType<typeof analyze>
+): Promise<ReturnType<typeof analyze>> {
+  const h4Raw = await fetchGate(symbol, '4h')
+  const h4Candles = h4Raw.length > 1 ? h4Raw.slice(0, -1) : h4Raw
+  if (h4Candles.length < 60 || candles.length < 60) return result
+
+  const h4 = analyze(h4Candles, '4h')
+  const alignedSide: 'BUY' | 'SELL' = h4.side
+  if (result.side === alignedSide) return result
+
+  const lastPrice = candles.at(-1)?.close ?? 0
+  const levels = alignedSide === 'SELL'
+    ? shortLevels(candles, lastPrice, interval)
+    : longLevels(candles, lastPrice, interval)
+
+  return {
+    ...result,
+    side: alignedSide,
+    signalTone: 'caution',
+    entryLow: levels.entryLow,
+    entryHigh: levels.entryHigh,
+    invalidation: levels.invalidation,
+    tp: levels.tp,
+    support: levels.support,
+    resistance: levels.resistance,
+    bullish: alignedSide === 'BUY'
+      ? `Narx ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasini saqlasa, ${fmt(levels.tp[0])} → ${fmt(levels.tp[1])} → ${fmt(levels.tp[2])} tomon o'sish ssenariysi kuzatiladi.`
+      : result.bullish,
+    bearish: alignedSide === 'SELL'
+      ? `Narx ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasini saqlasa, ${fmt(levels.tp[0])} → ${fmt(levels.tp[1])} → ${fmt(levels.tp[2])} tomon pasayish ssenariysi kuzatiladi.`
+      : result.bearish,
+    // summary / ASOSIY XULOSA avvalgi matnida qoladi.
+  }
+}
+
+/**
  * Telegram signal.
  * Signal kandidatlarini tayyorlaydi. Telegramga yuborish signal-scanner tomonidan
  * har bir coin uchun faqat bitta timeframe tanlangandan keyin bajariladi.
@@ -294,6 +337,12 @@ export async function GET(req: NextRequest) {
     // W1 NEUTRAL bo'lsa — D1 EMA yo'nalishiga yumshoq moslash
     if (interval === '1w') {
       result = await applyD1EmaToW1IfNeutral(symbol, analysisCandles, result)
+    }
+
+    // D1 va W1 signal yo'nalishi ham H4 ning yopilgan shamlar asosidagi tomoni bilan bir xil.
+    // ASOSIY XULOSA matni o'zgartirilmaydi.
+    if (interval === '1d' || interval === '1w') {
+      result = await alignHigherTimeframeToH4(symbol, interval, analysisCandles, result)
     }
 
     const scannerSecret = process.env.CRON_SECRET
