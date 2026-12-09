@@ -23,6 +23,14 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
   const e20 = ema(closes, 20)
   const e50 = ema(closes, 50)
   const r = rsi(closes)
+  const previousRsi = closes.length > 1 ? rsi(closes.slice(0, -1)) : r
+  // RSI 30/70 chegarasidan qaytish signali barcha timeframe'larda eng yuqori ustuvorlikka ega.
+  const rsiExtremeReversal: 'BUY' | 'SELL' | null =
+    previousRsi < 30 && r >= 30
+      ? 'BUY'
+      : previousRsi > 70 && r <= 70
+        ? 'SELL'
+        : null
   const macdLine = ema(closes, 12) - ema(closes, 26)
   const signal = ema(
     closes.map((_, i) => ema(closes.slice(0, i + 1), 12) - ema(closes.slice(0, i + 1), 26)),
@@ -41,9 +49,13 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
 
   const swing = lastSwingLevels(candles)
 
+  // RSI 30/70 dan qaytish signali barcha trend va EMA holatlaridan ustun.
+  if (rsiExtremeReversal) {
+    side = rsiExtremeReversal
+    neutralTone = 'caution'
   // RSI divergensiya neytral trendda EMA20/EMA50 yo'nalishidan ustun.
   // Divergensiya signali mavjud bo'lsa, avval RSI tasdig'i va swing sharti tekshiriladi.
-  if (
+  } else if (
     trend === 'NEUTRAL' &&
     divergence?.type === 'bullish' &&
     r > 50 &&
@@ -123,9 +135,9 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
   // Break+Retest struktura signallari o'chirilgan (BUY/SELL va grafik markerlar)
   const structureSignal = null
 
-  // EMA pullback — grafik uchburchak + side (xulosa o'zgarmaydi)
+  // EMA pullback — grafik uchburchak. RSI 30/70 qaytish signali bo'lsa side'ni o'zgartirmaydi.
   const emaPullback = detectEmaPullback(candles)
-  if (emaPullback && emaPullback.index >= candles.length - 6) {
+  if (!rsiExtremeReversal && emaPullback && emaPullback.index >= candles.length - 6) {
     if (trend === 'BULLISH' && emaPullback.type === 'BUY') {
       side = 'BUY'
     } else if (trend === 'BEARISH' && emaPullback.type === 'SELL') {
@@ -169,7 +181,11 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
       `Narx EMA50 ostida qolsa va momentum salbiy bo'lsa, ` +
       `${fmt(tp[0])} → ${fmt(tp[1])} → ${fmt(tp[2])} zonalarga pasayish ssenariysi kuchayadi.`
 
-    if (trend === 'BEARISH') {
+    if (rsiExtremeReversal === 'SELL') {
+      summary =
+        `${tf} grafikda RSI 70 dan yuqoriga chiqib, yana 70 ostiga qaytdi. Ehtiyotkor SELL signali. ` +
+        `EMA20/EMA50 va umumiy trenddan qat'i nazar, riskni hisobga oling. `
+    } else if (trend === 'BEARISH') {
       summary =
         `${tf} grafikda trend BEARISH. ` +
         `Agar ${fmt(entryLow)}–${fmt(entryHigh)} kirish zonasi saqlanib qolsa, pasayish ehtimoli bor. ` +
@@ -188,7 +204,11 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
       `Narx EMA50 ostida qolish va momentum susayishi ` +
       `${fmt(deepSupport)} support zonasini qayta test qilish xavfini oshiradi.`
 
-    if (trend === 'BULLISH') {
+    if (rsiExtremeReversal === 'BUY') {
+      summary =
+        `${tf} grafikda RSI 30 dan pastga tushib, yana 30 ustiga qaytdi. Ehtiyotkor BUY signali. ` +
+        `EMA20/EMA50 va umumiy trenddan qat'i nazar, riskni hisobga oling. `
+    } else if (trend === 'BULLISH') {
       summary =
         `${tf} grafikda trend BULLISH. ` +
         `Agar ${fmt(entryLow)}–${fmt(entryHigh)} kirish zonasi saqlanib qolsa, o'sish ehtimoli bor. ` +
