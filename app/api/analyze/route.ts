@@ -170,17 +170,10 @@ async function notifyTelegramForNewSignal(
 
   const previous = analyze(previousCandles, interval)
 
-  // H1 signallari H4 yo'nalishi bilan filtrlanadi.
+  // H1 signallari uchun H4 yo'nalishi mutlaq ustun:
+  // H1 EMA/RSI holati, jumladan RSI 30/70 qaytishi, H4 filtrini chetlab o'tmaydi.
   // H4 shamining yopilmagan oxirgi candle'i hisobga olinmaydi.
   if (interval === '1h') {
-    // H1 da RSI 30/70 dan qaytish signali H4 filtridan ham ustun turadi.
-    const h1RsiReversal: 'BUY' | 'SELL' | null =
-      previous.rsi < 30 && current.rsi >= 30
-        ? 'BUY'
-        : previous.rsi > 70 && current.rsi <= 70
-          ? 'SELL'
-          : null
-
     const h4CandlesRaw = await fetchGate(symbol, '4h')
     const h4Candles = h4CandlesRaw.length > 1 ? h4CandlesRaw.slice(0, -1) : h4CandlesRaw
     if (h4Candles.length < 60) {
@@ -195,39 +188,29 @@ async function notifyTelegramForNewSignal(
     } else if (h4.trend === 'BEARISH') {
       allowedSide = 'SELL'
     } else if (h4.divergence?.type === 'bullish') {
-      // H4 NEUTRAL: bullish RSI divergence EMA yo'nalishidan ustun.
+      // H4 NEUTRAL: bullish RSI divergence H4 yo'nalishini belgilaydi.
       allowedSide = 'BUY'
     } else if (h4.divergence?.type === 'bearish') {
-      // H4 NEUTRAL: bearish RSI divergence EMA yo'nalishidan ustun.
+      // H4 NEUTRAL: bearish RSI divergence H4 yo'nalishini belgilaydi.
       allowedSide = 'SELL'
     } else if (h4.ema20 > h4.ema50) {
-      // H4 NEUTRAL va divergence yo'q: EMA20 > EMA50 bo'lsa faqat BUY.
+      // H4 NEUTRAL va divergence yo'q: EMA20 > EMA50 bo'lsa BUY.
       allowedSide = 'BUY'
     } else if (h4.ema20 < h4.ema50) {
-      // H4 NEUTRAL va divergence yo'q: EMA20 < EMA50 bo'lsa faqat SELL.
+      // H4 NEUTRAL va divergence yo'q: EMA20 < EMA50 bo'lsa SELL.
       allowedSide = 'SELL'
     }
 
     if (!allowedSide) {
       return { tracked: false, telegram: false, reason: 'h4-neutral-ema-equal' }
     }
-    if (!h1RsiReversal && current.side !== allowedSide) {
+    if (current.side !== allowedSide) {
       return {
         tracked: false,
         telegram: false,
         reason: `h1-blocked-by-h4-${allowedSide.toLowerCase()}`,
       }
     }
-  }
-
-  // H1 + NEUTRAL trend — Telegramga yuborilmaydi
-  const hasH1RsiExtremeReversal =
-    interval === '1h' &&
-    ((previous.rsi < 30 && current.rsi >= 30) ||
-      (previous.rsi > 70 && current.rsi <= 70))
-
-  if (interval === '1h' && current.trend === 'NEUTRAL' && !hasH1RsiExtremeReversal) {
-    return { tracked: false, telegram: false, reason: 'h1-neutral' }
   }
 
   // Faqat side o'zgarganda (BUY↔SELL)
