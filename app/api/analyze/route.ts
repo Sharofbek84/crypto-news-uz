@@ -181,29 +181,9 @@ async function notifyTelegramForNewSignal(
     }
 
     const h4 = analyze(h4Candles, '4h')
-    let allowedSide: 'BUY' | 'SELL' | null = null
-
-    if (h4.trend === 'BULLISH') {
-      allowedSide = 'BUY'
-    } else if (h4.trend === 'BEARISH') {
-      allowedSide = 'SELL'
-    } else if (h4.divergence?.type === 'bullish') {
-      // H4 NEUTRAL: bullish RSI divergence H4 yo'nalishini belgilaydi.
-      allowedSide = 'BUY'
-    } else if (h4.divergence?.type === 'bearish') {
-      // H4 NEUTRAL: bearish RSI divergence H4 yo'nalishini belgilaydi.
-      allowedSide = 'SELL'
-    } else if (h4.ema20 > h4.ema50) {
-      // H4 NEUTRAL va divergence yo'q: EMA20 > EMA50 bo'lsa BUY.
-      allowedSide = 'BUY'
-    } else if (h4.ema20 < h4.ema50) {
-      // H4 NEUTRAL va divergence yo'q: EMA20 < EMA50 bo'lsa SELL.
-      allowedSide = 'SELL'
-    }
-
-    if (!allowedSide) {
-      return { tracked: false, telegram: false, reason: 'h4-neutral-ema-equal' }
-    }
+    // H1 yo'nalishini H4 analizining yakuniy SIGNAL tomoni belgilaydi.
+    // H4 trend, EMA yoki RSI qaytishi qanday bo'lishidan qat'i nazar h4.side ustun.
+    const allowedSide: 'BUY' | 'SELL' = h4.side
     if (current.side !== allowedSide) {
       return {
         tracked: false,
@@ -257,16 +237,10 @@ export async function GET(req: NextRequest) {
       const h4Candles = h4Raw.length > 1 ? h4Raw.slice(0, -1) : h4Raw
       if (h4Candles.length >= 60) {
         const h4 = analyze(h4Candles, '4h')
-        let h4AllowedSide: 'BUY' | 'SELL' | null = null
+        // Saytdagi H1 SIGNAL H4 analizining yakuniy SIGNAL tomoniga teng bo'lishi shart.
+        const h4AllowedSide: 'BUY' | 'SELL' = h4.side
 
-        if (h4.trend === 'BULLISH') h4AllowedSide = 'BUY'
-        else if (h4.trend === 'BEARISH') h4AllowedSide = 'SELL'
-        else if (h4.divergence?.type === 'bullish') h4AllowedSide = 'BUY'
-        else if (h4.divergence?.type === 'bearish') h4AllowedSide = 'SELL'
-        else if (h4.ema20 > h4.ema50) h4AllowedSide = 'BUY'
-        else if (h4.ema20 < h4.ema50) h4AllowedSide = 'SELL'
-
-        if (h4AllowedSide) {
+        {
           const lastPrice = candles.at(-1)?.close ?? 0
           const levels = h4AllowedSide === 'SELL'
             ? shortLevels(candles, lastPrice, '1h')
