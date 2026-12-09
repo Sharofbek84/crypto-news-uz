@@ -247,24 +247,35 @@ async function notifyTelegramForNewSignal(
     }
   }
 
-  // H4 da EMA20 dan tasdiqlangan qaytish alohida signal hodisasi hisoblanadi.
-  // Faqat oxirgi YOPILGAN sham tekshiriladi; bir shamdagi hodisa eventId bilan dedupe qilinadi.
-  const h4Pullback = interval === '4h'
-    ? detectEmaPullback(closedCandles, { lookback: 1, cooldown: 0 })
-    : null
-  const isH4PullbackEvent = Boolean(h4Pullback && h4Pullback.index === closedCandles.length - 1)
+  // Har bir Telegram timeframe'da EMA20 pullback hodisasi tekshiriladi.
+  // Signal faqat H4 ning yopilgan shamlar asosidagi yakuniy yo'nalishiga mos bo'lsa qabul qilinadi.
+  const h4RawForPullback = interval === '4h' ? closedCandles : await fetchGate(symbol, '4h')
+  const h4ClosedForPullback = h4RawForPullback.length > 1
+    ? h4RawForPullback.slice(0, -1)
+    : h4RawForPullback
+  if (h4ClosedForPullback.length < 60) {
+    return { tracked: false, telegram: false, reason: 'h4-filter-insufficient-data' }
+  }
+  const h4Direction = analyze(h4ClosedForPullback, '4h').side
+  const timeframePullback = detectEmaPullback(closedCandles, { lookback: 1, cooldown: 0 })
+  const isEmaPullbackEvent = Boolean(
+    timeframePullback &&
+    timeframePullback.index === closedCandles.length - 1 &&
+    timeframePullback.type === h4Direction
+  )
 
-  // Boshqa TFlar uchun avvalgi BUY↔SELL almashish qoidasi o'zgarishsiz qoladi.
-  if (!isH4PullbackEvent && current.side === previous.side) {
+  // Pullback hodisasi BUY↔SELL almashishidan qat'i nazar alohida signal bo'ladi.
+  // Pullback bo'lmasa, avvalgi side-change qoidasi saqlanadi.
+  if (!isEmaPullbackEvent && current.side === previous.side) {
     return { tracked: false, telegram: false, reason: 'same-side' }
   }
 
-  if (isH4PullbackEvent && h4Pullback) {
-    signalSide = h4Pullback.type
+  if (isEmaPullbackEvent && timeframePullback) {
+    signalSide = h4Direction
     const lastPrice = closedCandles.at(-1)?.close ?? 0
     const pullbackLevels = signalSide === 'SELL'
-      ? shortLevels(closedCandles, lastPrice, '4h')
-      : longLevels(closedCandles, lastPrice, '4h')
+      ? shortLevels(closedCandles, lastPrice, interval)
+      : longLevels(closedCandles, lastPrice, interval)
     signalLevels = {
       entryLow: pullbackLevels.entryLow,
       entryHigh: pullbackLevels.entryHigh,
@@ -285,8 +296,8 @@ async function notifyTelegramForNewSignal(
     sl: signalLevels.invalidation,
     trend: current.trend,
     rsi: current.rsi,
-    ...(isH4PullbackEvent ? {
-      eventId: `${symbol.toUpperCase()}:4h:${signalSide}:${closedCandles.at(-1)?.time ?? 0}`,
+    ...(isEmaPullbackEvent ? {
+      eventId: `${symbol.toUpperCase()}:${interval}:${signalSide}:${closedCandles.at(-1)?.time ?? 0}`,
       eventType: 'EMA20_PULLBACK' as const,
     } : {}),
   }
@@ -377,6 +388,21 @@ export async function GET(req: NextRequest) {
     // ASOSIY XULOSA matni o'zgartirilmaydi.
     if (interval === '1d' || interval === '1w') {
       result = await alignHigherTimeframeToH4(symbol, interval, analysisCandles, result)
+    }
+
+    // H1, D1 va W1 grafiklarida faqat H4 yo'nalishiga mos EMA20 pullback belgisi ko'rsatiladi.
+    // H4 grafigida esa o'z timeframe'ining pullback belgisi saqlanadi.
+    if (interval !== '4h' && result.emaPullback) {
+      const h4ForMarkerRaw = await fetchGate(symbol, '4h')
+      const h4ForMarker = h4ForMarkerRaw.length > 1
+        ? h4ForMarkerRaw.slice(0, -1)
+        : h4ForMarkerRaw
+      if (h4ForMarker.length >= 60) {
+        const h4MarkerDirection = analyze(h4ForMarker, '4h').side
+        if (result.emaPullback.type !== h4MarkerDirection) {
+          result = { ...result, emaPullback: null }
+        }
+      }
     }
 
     const scannerSecret = process.env.CRON_SECRET
