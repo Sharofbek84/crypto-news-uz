@@ -173,6 +173,14 @@ async function notifyTelegramForNewSignal(
   // H1 signallari H4 yo'nalishi bilan filtrlanadi.
   // H4 shamining yopilmagan oxirgi candle'i hisobga olinmaydi.
   if (interval === '1h') {
+    // H1 da RSI 30/70 dan qaytish signali H4 filtridan ham ustun turadi.
+    const h1RsiReversal: 'BUY' | 'SELL' | null =
+      previous.rsi < 30 && current.rsi >= 30
+        ? 'BUY'
+        : previous.rsi > 70 && current.rsi <= 70
+          ? 'SELL'
+          : null
+
     const h4CandlesRaw = await fetchGate(symbol, '4h')
     const h4Candles = h4CandlesRaw.length > 1 ? h4CandlesRaw.slice(0, -1) : h4CandlesRaw
     if (h4Candles.length < 60) {
@@ -203,7 +211,7 @@ async function notifyTelegramForNewSignal(
     if (!allowedSide) {
       return { tracked: false, telegram: false, reason: 'h4-neutral-ema-equal' }
     }
-    if (current.side !== allowedSide) {
+    if (!h1RsiReversal && current.side !== allowedSide) {
       return {
         tracked: false,
         telegram: false,
