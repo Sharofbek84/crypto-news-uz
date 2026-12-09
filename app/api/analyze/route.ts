@@ -186,11 +186,17 @@ async function notifyTelegramForNewSignal(
       allowedSide = 'BUY'
     } else if (h4.trend === 'BEARISH') {
       allowedSide = 'SELL'
+    } else if (h4.divergence?.type === 'bullish') {
+      // H4 NEUTRAL: bullish RSI divergence EMA yo'nalishidan ustun.
+      allowedSide = 'BUY'
+    } else if (h4.divergence?.type === 'bearish') {
+      // H4 NEUTRAL: bearish RSI divergence EMA yo'nalishidan ustun.
+      allowedSide = 'SELL'
     } else if (h4.ema20 > h4.ema50) {
-      // H4 NEUTRAL: EMA20 > EMA50 bo'lsa faqat BUY.
+      // H4 NEUTRAL va divergence yo'q: EMA20 > EMA50 bo'lsa faqat BUY.
       allowedSide = 'BUY'
     } else if (h4.ema20 < h4.ema50) {
-      // H4 NEUTRAL: EMA20 < EMA50 bo'lsa faqat SELL.
+      // H4 NEUTRAL va divergence yo'q: EMA20 < EMA50 bo'lsa faqat SELL.
       allowedSide = 'SELL'
     }
 
