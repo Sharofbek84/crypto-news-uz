@@ -218,7 +218,7 @@ async function notifyTelegramForNewSignal(
   // H1 signallari uchun H4 yo'nalishi mutlaq ustun:
   // H1 EMA/RSI holati, jumladan RSI 30/70 qaytishi, H4 filtrini chetlab o'tmaydi.
   // H4 shamining yopilmagan oxirgi candle'i hisobga olinmaydi.
-  if (interval === '1h') {
+  if (interval === '1h' || interval === '1d') {
     const h4CandlesRaw = await fetchGate(symbol, '4h')
     const h4Candles = h4CandlesRaw.length > 1 ? h4CandlesRaw.slice(0, -1) : h4CandlesRaw
     if (h4Candles.length < 60) {
@@ -233,7 +233,7 @@ async function notifyTelegramForNewSignal(
       return {
         tracked: false,
         telegram: false,
-        reason: `h1-blocked-by-h4-${allowedSide.toLowerCase()}`,
+        reason: `${interval === '1h' ? 'h1' : 'd1'}-blocked-by-h4-${allowedSide.toLowerCase()}`,
       }
     }
   }
