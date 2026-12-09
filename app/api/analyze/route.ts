@@ -397,6 +397,8 @@ export async function GET(req: NextRequest) {
         sl: number
         trend?: string
         rsi?: number
+        eventId?: string
+        eventType?: 'EMA20_PULLBACK'
       }
     } | null = null
     if (isScannerRequest && TELEGRAM_INTERVALS.has(interval)) {
