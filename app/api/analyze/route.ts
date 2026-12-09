@@ -228,7 +228,10 @@ export async function GET(req: NextRequest) {
 
   try {
     const { candles, provider } = await fetchMarketData(symbol, interval)
-    let result = analyze(candles, interval)
+    // H4 grafik signali va Premium skaner bir xil yopilgan shamlar asosida hisoblansin.
+    // Ochiq H4 sham narx o'zgarishi bilan BUY/SELL ni vaqtincha almashtirib yubormasin.
+    const analysisCandles = interval === '4h' && candles.length > 1 ? candles.slice(0, -1) : candles
+    let result = analyze(analysisCandles, interval)
 
     // Saytdagi H1 grafik natijasi ham Telegram skaneri kabi H4 yo'nalishiga bo'ysunadi.
     // H4 ning yopilmagan oxirgi shamini hisobga olmaymiz.
