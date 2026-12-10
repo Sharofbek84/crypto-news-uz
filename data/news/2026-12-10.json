@@ -1,1 +1,102 @@
-PLACEHOLDER_TO_BE_REPLACED
+[
+  {
+    "slug": "bitcoin-50-ming-dollarga-yaqinlashdi-fed-foiz-oshirdi",
+    "title": "Bitcoin 50 000 dollar atrofida, Fed 25 bazis punkt foiz oshirdi",
+    "summary": "Bitcoin 48 900–50 500 dollar oralig‘ida savdo qilindi. Federal rezerv 25 bazis punkt foiz oshirdi. Short liquidatsiyalar 200–300 million dollar atrofida bo‘ldi.",
+    "body": "Bitcoin 2026-yil 9–10 dekabr kunlari 48 900 dan 50 500 dollar oralig‘ida harakatlandi. CoinDesk va CoinMarketCap ma’lumotlariga ko‘ra, narx 24 soatda 2–9 foiz o‘sdi va 50 000 dollar darajasini sinab ko‘rdi. Bu o‘sish oxirgi hafta oxiridagi 41 000 dollar pastidan tiklanishning davomi bo‘lib, kvant hisoblash xavflari haqidagi xabarlarning yumshashi fonida yuz berdi. Google Quantum AI tadqiqotlari Bitcoin shaxsiy kalitini buzish uchun hozir mavjud bo‘lmagan 13 ta kvant kompyuter kerakligini ko‘rsatdi.\n\nFederal rezerv 9-dekabr kuni foiz stavkasini 25 bazis punktga oshirib, 4,00–4,25 foiz oralig‘iga yetkazdi. Bu qaror kutilgan edi, bozor esa asosan short pozitsiyalarni yopish orqali reaksiya qildi. CoinGlass ma’lumotlariga ko‘ra, 24 soatda 300–490 million dollar liquidatsiyalar bo‘ldi, ularning asosiy qismi shortlar edi. Bitcoin’ning market kapitalizatsiyasi yana 1 trillion dollar atrofiga qaytdi.\n\nSpot Bitcoin ETF’lari oxirgi kunlarda ijobiy oqimlar qayd etdi: Dec 7–8 kunlari 632 million dollar, Dec 9 da esa taxminan 116 million dollar. Fidelity FBTC yetakchilik qilmoqda. GameStop o‘z butun Bitcoin zaxirasini sotganini e’lon qildi, bu esa ayrim investorlar uchun signal bo‘ldi. Fear & Greed indeksi ekstremal qo‘rquv zonada qolmoqda.\n\nQisqa muddatli prognozga ko‘ra, 50 000–51 000 dollar muhim qarshilik, 47 000–48 000 dollar qo‘llab-quvvatlash. Agar CPI ma’lumotlari ijobiy chiqsa va ETF inflow davom etsa, 52 000 dollar sinovdan o‘tishi mumkin. Hozirgi leverage yuqori, volatillik saqlanib qoladi.\n\nManba: CoinDesk, CoinGlass, Farside Investors, SoSoValue",
+    "url": "https://www.coindesk.com/tech/2026/12/09/live-updates-bitcoin-challenges-usd50-000-ahead-of-fed-rate-hike",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-10",
+    "image": "https://cdn.sanity.io/images/s3y3vcno/production/633970cbef1c4eb96777af93ec830cb49b209f0c-2280x1284.png?auto=format&fit=crop&crop=focalpoint&w=1200&h=675&q=75"
+  },
+  {
+    "slug": "ethereum-1475-dollar-atrofiga-tiklandi-etf-oqimlari",
+    "title": "Ethereum 1 475 dollar atrofida, ETF oqimlari aralash",
+    "summary": "Ethereum 1 470–1 520 dollar oralig‘ida savdo qilindi. Spot ETH ETF’larida kichik chiqimlar kuzatildi. Post-kvant yangilanish rejalari davom etmoqda.",
+    "body": "Ethereum 2026-yil 9–10 dekabr kunlari 1 470–1 520 dollar oralig‘ida harakatlandi. CoinMarketCap va AltVerdict ma’lumotlariga ko‘ra, narx 24 soatda 2,5–7,5 foiz o‘sdi. Bu Bitcoin bilan birga tiklanish bo‘lib, Ethereum Foundation Q1 2027 da post-kvant va post-AI xavfsizlikni oshirish uchun Hegotá yangilanishini rejalashtirmoqda.\n\nSpot Ethereum ETF’lari aralash natija ko‘rsatdi. Ba’zi kunlarda chiqimlar (13–34 million dollar) qayd etildi, boshqa manbalarda esa kichik inflow. SoSoValue va Farside ma’lumotlariga ko‘ra, institutional talab hali Bitcoin’dan zaifroq. CoinGlass bo‘yicha ETH liquidatsiyalari 40–90 million dollar atrofida bo‘ldi, asosan shortlar.\n\nEthereum’ning DeFi, RWA va Layer-2 faolligi saqlanib qolgan. Narx 1 400 dollar qo‘llab-quvvatlashdan yuqorida, 1 550 dollar qarshilik. Qisqa muddatli prognozga ko‘ra, agar Bitcoin 50 000 dollardan yuqorida qolsa, ETH 1 600 dollar atrofiga chiqishi mumkin. Aks holda, 1 400 dollar sinovdan o‘tishi ehtimoli bor.\n\nInvestorlar Fed keyingi qadamlarini va ETF oqimlarini kuzatishlari kerak. Volatillik yuqori, leveraged pozitsiyalar xavfli. Uzoq muddatda post-kvant tayyorgarligi Ethereum uchun afzallik bo‘lishi mumkin.\n\nManba: CoinDesk, SoSoValue, CoinGlass, CoinMarketCap",
+    "url": "https://coinmarketcap.com/academy/article/crypto-news-today-dec-9-2026",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-10",
+    "image": "https://academy-public.coinmarketcap.com/optimized-uploads/e879b32617114cf886738beef2f74380.jpg"
+  },
+  {
+    "slug": "solana-61-dollar-atrofiga-barqarorlashdi",
+    "title": "Solana 61 dollar atrofida, ETF va ekosistem faolligi",
+    "summary": "Solana 60–62 dollar oralig‘ida savdo qilindi. Spot SOL ETF’larida kichik oqimlar. Yuqori tezlik afzalligi saqlanib qolgan.",
+    "body": "Solana (SOL) 2026-yil 9–10 dekabr kunlari 60–62 dollar oralig‘ida savdo qilindi. CoinGecko va Crypto Economy ma’lumotlariga ko‘ra, narx 24 soatda 0,8–3 foiz o‘sdi. Haftalik hisobda hali 12–13 foiz past. Solana’ning parallel ishlov berish va past to‘lovlari uni DeFi va meme coin sohalarida raqobatbardosh saqlab turmoqda.\n\nSpot Solana ETF’lari kichik chiqim yoki barqaror oqim ko‘rsatdi (taxminan 4–9 million dollar atrofida). Ekosistema faolligi davom etmoqda, tokenized asset’lar o‘sishi kuzatilmoqda. Liquidatsiyalar umumiy bozor bilan birga bo‘ldi, SOL uchun 10–14 million dollar atrofida.\n\nQisqa muddatli prognozga ko‘ra, 58–60 dollar qo‘llab-quvvatlash, 65–68 dollar qarshilik. Agar umumiy bozor tinchlansa va Bitcoin 52 000 dollarga yetmasa, SOL 70 dollar atrofiga qaytish imkoniyatiga ega. Hozirgi ekstremal qo‘rquv sharoitida ehtiyotkorlik tavsiya etiladi.\n\nInvestorlar ETF oqimlarini va umumiy makro ma’lumotlarni kuzatishlari kerak. Solana’ning texnik afzalliklari uzoq muddatda ijobiy ta’sir qilishi mumkin, lekin qisqa muddatda beta yuqori.\n\nManba: CoinDesk, CoinGlass, SoSoValue, CoinGecko",
+    "url": "https://altverdict.com/wrap/2026-12-10/",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-10",
+    "image": "https://www.newsbtc.com/wp-content/uploads/2026/12/bitcoin-market-cap-1-trillion-featured.jpg"
+  },
+  {
+    "slug": "xrp-080-dollar-atrofiga-chiqdi-etf-inflow",
+    "title": "XRP 0,80 dollar atrofida, ETF’larda inflow davom etdi",
+    "summary": "XRP 0,80–0,81 dollar oralig‘ida savdo qilindi. Spot XRP ETF’lari ketma-ket inflow qayd etmoqda. To‘lovlar sohasidagi faollik saqlanib qolgan.",
+    "body": "XRP 2026-yil 9–10 dekabr kunlari 0,80–0,81 dollar atrofida savdo qilindi. CoinMarketCap va U.Today ma’lumotlariga ko‘ra, narx 24 soatda 1–2,5 foiz o‘sdi. Bu Bitcoin va Ethereum bilan birga kichik tiklanish. Spot XRP ETF’lari oxirgi kunlarda ijobiy oqimlar olmoqda, ba’zi hisobotlarda 10 million dollar atrofida inflow qayd etilgan.\n\nXRP’ning to‘lovlar va korporativ foydalanishi davom etmoqda. RLUSD stablecoin o‘sishi va XRPL faolligi saqlanib qolgan. Liquidatsiyalar kichik, 4–5 million dollar atrofida. Haftalik hisobda hali 12 foiz past.\n\nQisqa muddatli prognozga ko‘ra, 0,75–0,78 dollar qo‘llab-quvvatlash, 0,85–0,88 dollar qarshilik. Agar ETF inflow davom etsa va bozor tinchlansa, 0,90 dollar sinovdan o‘tishi mumkin. Yil boshidan beri katta yo‘qotishlar hali to‘liq tiklanmagan.\n\nInvestorlar ETF oqimlarini va umumiy bozor holatini kuzatishlari kerak. XRP’ning real foydalanishi uzoq muddatda afzallik berishi mumkin.\n\nManba: SoSoValue, CoinDesk, CoinGlass, CoinMarketCap",
+    "url": "https://u.today/price-analysis/bitcoin-btc-xrp-and-ethereum-eth-price-analysis-for-december-10-is-this-another-false-start-for-the",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-10",
+    "image": "https://cdn.benzinga.com/cdn-cgi/image/width=1200,height=800,fit=crop/files/images/story/2026/12/10/Modern-Way-Of-Exchange--Bitcoin-Is-Conve.jpg"
+  },
+  {
+    "slug": "litecoin-356-dollar-atrofiga-tiklandi",
+    "title": "Litecoin 35,6 dollar atrofida, umumiy bozor bilan harakatlandi",
+    "summary": "Litecoin 35,5–35,7 dollar oralig‘ida savdo qilindi. 24 soatda 1–2 foiz o‘sish. Core yangilanishlari fonida.",
+    "body": "Litecoin (LTC) 2026-yil 9–10 dekabr kunlari 35,5–35,7 dollar oralig‘ida savdo qilindi. Token Press va CoinGecko ma’lumotlariga ko‘ra, narx 24 soatda 1,5–2,6 foiz o‘sdi. Haftalik hisobda hali 14 foiz atrofida past. Litecoin’ning tez tranzaksiyalar va Bitcoin’ga o‘xshash kriptografiyasi saqlanib qolgan.\n\nOxirgi Core yangilanishlari MWEB privacy qatlamini yaxshilashga qaratilgan. Bu texnik ishlar narxga katta ta’sir qilmagan, ammo uzoq muddatda ijobiy. Liquidatsiyalar umumiy bozor bilan birga kichik. Moving average’lardan past qolmoqda.\n\nQisqa muddatli prognozga ko‘ra, 34–35 dollar qo‘llab-quvvatlash, 38–40 dollar qarshilik. Agar Bitcoin 52 000 dollarga chiqsa, LTC ham 40 dollar atrofiga qaytishi mumkin. Hozirgi sharoitda volatillik yuqori.\n\nInvestorlar umumiy bozor va texnik yangilanishlarni kuzatishlari kerak. Litecoin “raqamli kumush” sifatida barqaror, lekin beta pastroq.\n\nManba: CoinGecko, CoinMarketCap, EconoTimes, Litecoin Foundation",
+    "url": "https://www.thetokenpress.com/prices",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-10",
+    "image": "https://bitcoinmagazine.com/wp-content/uploads/2026/12/Bitcoin-Price-Holds-Near-60500-as-Treasury-Yields-Top-5.jpg"
+  },
+  {
+    "slug": "near-protocol-276-dollar-atrofiga-tushdi",
+    "title": "NEAR Protocol 2,76 dollar atrofida, umumiy bosim ostida",
+    "summary": "NEAR 2,76–2,80 dollar oralig‘ida savdo qilindi. 24 soatda 4–5 foiz past. AI integratsiyasi davom etmoqda.",
+    "body": "NEAR Protocol 2026-yil 9–10 dekabr kunlari 2,76–2,80 dollar oralig‘ida harakatlandi. Crypto Economy va CoinGecko ma’lumotlariga ko‘ra, narx 24 soatda 4–5 foiz past. Bu umumiy bozor tiklanishiga qaramay, ayrim altcoinlarning ortda qolishi. NEAR’ning AI va user-friendly intents tizimi uni boshqa Layer-1’lardan ajratib turadi.\n\nFidelity avvalroq spot NEAR ETF uchun hujjat topshirgan edi, bu institutional qiziqish belgisidir. Tokenomics yaxshilanishi va past inflatsiya uzoq muddatli holder’lar uchun ijobiy. Bozor kapitalizatsiyasi 3,6 milliard dollar atrofida.\n\nQisqa muddatli prognozga ko‘ra, 2,50–2,60 dollar qo‘llab-quvvatlash, 3,00 dollar qarshilik. Agar umumiy bozor mustahkamlansa, tiklanish imkoniyati bor. Hozirgi ekstremal qo‘rquv sharoitida ehtiyotkorlik kerak.\n\nInvestorlar ETF jarayonini va AI yangiliklarini kuzatishlari tavsiya etiladi. Short-term volatillik yuqori bo‘lib qoladi.\n\nManba: CoinGecko, CoinDesk, Fidelity, CoinMarketCap",
+    "url": "https://crypto-economy.com/crypto-heatmap/",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-10",
+    "image": "https://crypto-economy.com/wp-content/uploads/cemi-og/heatmap-en-20261209.png"
+  },
+  {
+    "slug": "gram-toncoin-078-dollar-atrofiga-chiqdi",
+    "title": "GRAM (Toncoin) 0,78 dollar atrofida, staking fonida",
+    "summary": "GRAM 0,77–0,78 dollar oralig‘ida savdo qilindi. 24 soatda 1–3 foiz o‘sish. Telegram Wallet staking davom etmoqda.",
+    "body": "GRAM, avvalgi Toncoin, 2026-yil 9–10 dekabr kunlari 0,77–0,78 dollar oralig‘ida savdo qilindi. Crypto Trends Map va CoinMarketCap ma’lumotlariga ko‘ra, narx 24 soatda 1–3,5 foiz o‘sdi. Haftalik hisobda hali past. Telegram’ning 900 milliondan ortiq foydalanuvchisi katta potentsial yaratadi.\n\nTelegram Wallet’da liquid staking integratsiyasi va AI agent qo‘llab-quvvatlanishi e’lon qilingan edi. Gram Foundation governance yangilanishlarini rejalashtirmoqda. Unlock bosimi kelajakda kutilmoqda, bu narxga ta’sir qilishi mumkin.\n\nQisqa muddatli prognozga ko‘ra, 0,70–0,72 dollar qo‘llab-quvvatlash, 0,85–0,90 dollar qarshilik. Agar bozor tiklansa va adopsiya o‘ssa, 1 dollar atrofiga qaytish imkoniyati bor. Hozirgi sharoitda ehtiyotkorlik tavsiya etiladi.\n\nInvestorlar unlock va umumiy bozorni kuzatishlari kerak. Staking ijobiy, lekin makro bosim davom etishi mumkin.\n\nManba: CoinMarketCap, The Block, Telegram, CoinGecko",
+    "url": "https://cryptotrendsmap.com/category/layer-1/",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-10",
+    "image": "https://cassette.sphdigital.com.sg/image/straitstimes/70074dd62f6f1cb272e3e13f2777922a9672f9bdd4c37c40beec4f5987e808e8?t=og"
+  },
+  {
+    "slug": "sui-059-dollar-atrofiga-barqaror",
+    "title": "Sui (SUI) 0,59 dollar atrofida, Move afzalliklari saqlanib qolgan",
+    "summary": "Sui 0,58–0,60 dollar oralig‘ida savdo qilindi. Kichik o‘zgarish. Ekosistema faolligi davom etmoqda.",
+    "body": "Sui (SUI) 2026-yil 9–10 dekabr kunlari 0,58–0,60 dollar oralig‘ida harakatlandi. CoinGecko va Crypto Economy ma’lumotlariga ko‘ra, narx 24 soatda 0–1 foiz o‘zgarish. Haftalik hisobda past. Sui’ning Move tilidagi xavfsizlik va parallel execution modeli uni DeFi va gaming sohalarida raqobatbardosh qiladi.\n\nYuqori throughput va past to‘lovlar saqlanib qolgan. Umumiy bozor liquidatsiyalari ta’sir qilgan, lekin ekosistem dApp’lari o‘sishi davom etmoqda. Bozor kapitalizatsiyasi 2,4–2,5 milliard dollar atrofida.\n\nQisqa muddatli prognozga ko‘ra, 0,55 dollar qo‘llab-quvvatlash, 0,65 dollar qarshilik. Agar umumiy bozor tinchlansa, tiklanish imkoniyati bor. Volatillik yuqori bo‘lib qoladi.\n\nInvestorlar umumiy bozor holatini kuzatishlari kerak. Sui’ning texnik afzalliklari uzoq muddatda ijobiy.\n\nManba: CoinGecko, CoinPulseHQ, Bit2Me",
+    "url": "https://crypto-economy.com/crypto-heatmap/",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-10",
+    "image": "https://www.sharpe.ai/heatmap/opengraph-image-12izl4?7e27be1dc03a6c2a"
+  },
+  {
+    "slug": "aptos-036-dollar-atrofiga-unlock-oldidan",
+    "title": "Aptos (APT) 0,36 dollar atrofida, unlock oldidan",
+    "summary": "Aptos 0,35–0,36 dollar oralig‘ida savdo qilindi. 11–14 dekabrda unlock kutilmoqda. Post-kvant rejalari davom etmoqda.",
+    "body": "Aptos (APT) 2026-yil 9–10 dekabr kunlari 0,35–0,36 dollar oralig‘ida savdo qilindi. CoinGecko ma’lumotlariga ko‘ra, narx 24 soatda kichik o‘zgarish. 11–14 dekabrda 14,4 million APT unlock kutilmoqda, bu supply cliff va narxga bosim o‘tkazishi mumkin.\n\nAptos post-kvant chidamli wallet’larni yil oxirigacha joriy etishni maqsad qilgan. Yuqori tezlik va parallel execution saqlanib qolgan. Stablecoin supply o‘zgarishlari on-chain faollikni ko‘rsatadi.\n\nQisqa muddatli prognozga ko‘ra, 0,30–0,33 dollar qo‘llab-quvvatlash. Unlock muvaffaqiyatli o‘tsa va bozor tinchlansa, tiklanish imkoniyati bor. Investorlar risklarni hisobga olishlari va leverage’dan qochishlari kerak.\n\nHozirgi ekstremal qo‘rquv sharoitida APT boshqa altcoinlar bilan birga bosim ostida. Ekosistema rivojlanishi uzoq muddatda ijobiy.\n\nManba: CoinDesk, CoinGecko, DeepMarket",
+    "url": "https://www.exchengine.com/crypto-prices.html",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-10",
+    "image": "https://media.bloomingbit.io/news/2b78edc5-c90d-4bbe-8a44-b69239e8f413.webp"
+  },
+  {
+    "slug": "cosmos-atom-101-dollar-atrofiga-ibc",
+    "title": "Cosmos ATOM 1,01 dollar atrofida, IBC fonida",
+    "summary": "ATOM 1,01 dollar atrofida savdo qilindi. Umumiy bozor bosimi ostida. IBC protokoli multi-chain uchun muhimligicha qolmoqda.",
+    "body": "Cosmos Hub’ning ATOM tokeni 2026-yil 9–10 dekabr kunlari 1,01 dollar atrofida savdo qilindi. CoinGecko va Token Press ma’lumotlariga ko‘ra, narx 24 soatda deyarli o‘zgarmagan yoki kichik past. Umumiy bozor tiklanishiga qaramay, ATOM ortda qoldi.\n\nIBC protokoli ko‘plab zanjirlarni bog‘laydi va multi-chain kelajagi uchun muhim o‘rin tutadi. Bozor kapitalizatsiyasi 540–560 million dollar atrofida. Funding rate o‘zgaruvchan, umumiy bozor bilan harakatlanmoqda.\n\nQisqa muddatli prognozga ko‘ra, 0,95–1,00 dollar qo‘llab-quvvatlash, 1,10–1,15 dollar qarshilik. Agar u buzilsa, 0,85 dollar sinovdan o‘tishi mumkin. Uzoq muddatda IBC adopsiyasi va interchain faollik ijobiy ta’sir qilishi mumkin.\n\nInvestorlar zanjir holati va umumiy bozorni kuzatishlari kerak. Volatillik yuqori bo‘lib qoladi.\n\nManba: CoinGecko, CoinMarketCap, TokenPost",
+    "url": "https://www.thetokenpress.com/prices",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-10",
+    "image": "https://static.cryptobriefing.com/wp-content/uploads/2026/12/09103415/library-4275-3db71470-e3e6-4779-a3ca-9a78c3cee5e5.jpg"
+  }
+]
