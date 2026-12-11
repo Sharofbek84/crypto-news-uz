@@ -250,9 +250,13 @@ async function notifyTelegramForNewSignal(
   // Har bir Telegram timeframe'da EMA20 pullback hodisasi tekshiriladi.
   // Signal faqat H4 ning yopilgan shamlar asosidagi yakuniy yo'nalishiga mos bo'lsa qabul qilinadi.
   const h4RawForPullback = interval === '4h' ? closedCandles : await fetchGate(symbol, '4h')
-  const h4ClosedForPullback = h4RawForPullback.length > 1
-    ? h4RawForPullback.slice(0, -1)
-    : h4RawForPullback
+  // H4 uchun closedCandles allaqachon oxirgi yopilmagan shamdan tozalangan.
+  // Uni qayta slice qilish oxirgi yopilgan H4 shamini ham tashlab yuborar edi.
+  const h4ClosedForPullback = interval === '4h'
+    ? closedCandles
+    : h4RawForPullback.length > 1
+      ? h4RawForPullback.slice(0, -1)
+      : h4RawForPullback
   if (h4ClosedForPullback.length < 60) {
     return { tracked: false, telegram: false, reason: 'h4-filter-insufficient-data' }
   }
