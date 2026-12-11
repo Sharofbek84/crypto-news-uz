@@ -5,6 +5,8 @@ export type EmaPullbackSignal = {
   index: number
   price: number
   ema20: number
+  emaValue: number
+  emaPeriod: 20 | 50
 }
 
 function emaSeries(values: number[], period: number): number[] {
@@ -20,17 +22,12 @@ function emaSeries(values: number[], period: number): number[] {
   return out
 }
 
-/**
- * Trend ichida EMA20 pullback:
- * - EMA20 > EMA50 → faqat BUY (narx EMA20 ga tushib, wick + close yuqorida)
- * - EMA20 < EMA50 → faqat SELL (narx EMA20 ga chiqib, wick + close pastida)
- * Birinchi signaldan keyin kamida 5 shamcha ichida takrorlanmaydi.
- * Qaytaradi: eng so'nggi (cooldown bilan) signal.
- */
+/** EMA20 yoki EMA50 ga trend yo'nalishidagi qaytish va undan rebound. */
 export function detectEmaPullback(
   candles: Candle[],
-  opts?: { lookback?: number; tolPct?: number; cooldown?: number }
+  opts?: { lookback?: number; tolPct?: number; cooldown?: number; period?: 20 | 50 }
 ): EmaPullbackSignal | null {
+  const period = opts?.period ?? 20
   if (candles.length < 55) return null
 
   const lookback = opts?.lookback ?? 40
@@ -39,57 +36,59 @@ export function detectEmaPullback(
   const closes = candles.map((c) => c.close)
   const e20s = emaSeries(closes, 20)
   const e50s = emaSeries(closes, 50)
-
+  const targetSeries = period === 20 ? e20s : e50s
   const from = Math.max(50, candles.length - lookback)
   const found: EmaPullbackSignal[] = []
   let lastSignalIndex = -999
 
   for (let i = from; i < candles.length; i++) {
     if (i - lastSignalIndex < cooldown) continue
-
     const c = candles[i]
     const e20 = e20s[i]
+    const target = targetSeries[i]
     const e50 = e50s[i]
-    if (!e20 || !e50) continue
+    if (!e20 || !target || !e50) continue
 
-    const tol = Math.max(e20 * tolPct, e20 * 0.0005)
+    const tol = Math.max(target * tolPct, target * 0.0005)
     const body = Math.abs(c.close - c.open)
     const range = c.high - c.low
     if (range <= 0) continue
 
-    // BUY: EMA20 > EMA50, pastga teginish + yuqorida yopilish
     if (e20 > e50) {
-      const touched = c.low <= e20 + tol
-      const closedAbove = c.close > e20
+      const touched = c.low <= target + tol
+      const closedAbove = c.close > target
       const lowerWick = Math.min(c.open, c.close) - c.low
       const bounced = lowerWick >= body * 0.25 || lowerWick >= range * 0.2
       let wasAbove = 0
       for (let j = Math.max(from, i - 4); j < i; j++) {
-        if (candles[j].close > e20s[j] - tol) wasAbove++
+        if (candles[j].close > targetSeries[j] - tol) wasAbove++
       }
       if (touched && closedAbove && bounced && wasAbove >= 1) {
-        found.push({ type: 'BUY', index: i, price: c.close, ema20: e20 })
+        found.push({ type: 'BUY', index: i, price: c.close, ema20: e20, emaValue: target, emaPeriod: period })
         lastSignalIndex = i
-        continue
       }
-    }
-
-    // SELL: EMA20 < EMA50, yuqoriga teginish + pastida yopilish
-    if (e20 < e50) {
-      const touched = c.high >= e20 - tol
-      const closedBelow = c.close < e20
+    } else if (e20 < e50) {
+      const touched = c.high >= target - tol
+      const closedBelow = c.close < target
       const upperWick = c.high - Math.max(c.open, c.close)
       const bounced = upperWick >= body * 0.25 || upperWick >= range * 0.2
       let wasBelow = 0
       for (let j = Math.max(from, i - 4); j < i; j++) {
-        if (candles[j].close < e20s[j] + tol) wasBelow++
+        if (candles[j].close < targetSeries[j] + tol) wasBelow++
       }
       if (touched && closedBelow && bounced && wasBelow >= 1) {
-        found.push({ type: 'SELL', index: i, price: c.close, ema20: e20 })
+        found.push({ type: 'SELL', index: i, price: c.close, ema20: e20, emaValue: target, emaPeriod: period })
         lastSignalIndex = i
       }
     }
   }
 
   return found.length ? found[found.length - 1] : null
+}
+
+export function detectEma50Pullback(
+  candles: Candle[],
+  opts?: { lookback?: number; tolPct?: number; cooldown?: number }
+): EmaPullbackSignal | null {
+  return detectEmaPullback(candles, { ...opts, period: 50 })
 }
