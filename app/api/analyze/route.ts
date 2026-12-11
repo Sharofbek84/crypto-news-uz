@@ -426,6 +426,12 @@ export async function GET(req: NextRequest) {
     // Narx darajasidan qaytish belgisi ham yakuniy H4 yo'nalishiga mos bo'lishi shart.
     if (result.priceLevelRejection && result.priceLevelRejection.type !== result.side) {
       result = { ...result, priceLevelRejection: null }
+    } else if (result.priceLevelRejection && !result.summary.includes('darajasidan qaytdi')) {
+      const rejection = result.priceLevelRejection
+      result = {
+        ...result,
+        summary: result.summary + ` Narx ${fmt(rejection.level)} ${rejection.type === 'BUY' ? 'support' : 'resistance'} darajasidan qaytdi: yopilgan shamdagi ${rejection.type === 'BUY' ? 'pastki soya va support ustida yopilish' : 'yuqori soya va resistance ostida yopilish'} tasdig‘i olindi. Narx darajasidan qaytish signali.`,
+      }
     }
     // H1, D1 va W1 grafiklarida faqat H4 yo'nalishiga mos EMA20 pullback belgisi ko'rsatiladi.
     // H4 grafigida esa o'z timeframe'ining pullback belgisi saqlanadi.
