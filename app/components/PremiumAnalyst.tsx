@@ -149,7 +149,7 @@ export default function PremiumAnalyst() {
               </div>
               <div className="proRow">
                 <span>SIGNAL</span>
-                <strong className={r.side === 'SELL' ? 'bearText' : 'bullText'}>{r.side || '-'}</strong>
+                <strong className={r.signalBlocked ? '' : r.side === 'SELL' ? 'bearText' : 'bullText'}>{r.signalBlocked ? 'SIGNAL YO‘Q' : r.signalTone === 'caution' ? `EHTIYOTKOR ${r.side || ''}` : r.side || '-' }</strong>
               </div>
               <div className="proRow">
                 <span>RSI (14)</span>
@@ -168,7 +168,7 @@ export default function PremiumAnalyst() {
 
             <div className="proCard">
               <div className={`proBox ${r.side === 'SELL' ? 'red' : 'green'}`}>
-                <b>KIRISH ZONASI ({r.side === 'SELL' ? 'SELL' : 'BUY'})</b>
+                <b>{r.signalBlocked ? 'SIGNAL TASDIQLANMAGAN' : `KIRISH ZONASI (${r.side === 'SELL' ? 'SELL' : 'BUY'})`}</b>
                 <strong>
                   {money$(r.entryLow)} – {money$(r.entryHigh)}
                 </strong>
