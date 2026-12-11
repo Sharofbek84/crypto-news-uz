@@ -322,7 +322,6 @@ export default function CleanChart({
               return (
                 <g key={`pb50-${s.index}`}>
                   <circle cx={cx} cy={cy} r="8" fill={s.type === 'BUY' ? '#20d67a' : '#ff4d5a'} stroke="#ffffff" strokeWidth="1.5" />
-                  <text x={cx} y={cy + 3.5} textAnchor="middle" fill="#071018" fontSize="9" fontWeight="900">50</text>
                 </g>
               )
             })()}
