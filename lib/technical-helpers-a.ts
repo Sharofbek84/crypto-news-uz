@@ -49,6 +49,9 @@ export type TechnicalResult = {
   side: 'BUY' | 'SELL'
   /** NEUTRAL: 'strong' | 'caution'; boshqa trendlarda null */
   signalTone: 'strong' | 'caution' | null
+  /** RSI ekstremal zonadagi taqiqlangan yo'nalish yoki H4 bilan zid reversal */
+  signalBlocked?: boolean
+  rsiExtremeReversal?: 'BUY' | 'SELL' | null
   support: number[]
   resistance: number[]
   entryLow: number
