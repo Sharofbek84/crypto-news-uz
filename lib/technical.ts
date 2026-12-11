@@ -11,6 +11,7 @@ import {
   tfLabel,
   fmt,
   detectEmaPullback,
+  detectEma50Pullback,
 } from './technical-helpers'
 
 export type { Candle, Divergence, TechnicalResult, StructureSignal, EmaPullbackSignal } from './technical-helpers'
@@ -105,6 +106,7 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
 
   // EMA pullback — grafik uchburchak. RSI 30/70 qaytish signali bo'lsa side'ni o'zgartirmaydi.
   const emaPullback = detectEmaPullback(candles)
+  const ema50Pullback = detectEma50Pullback(candles)
   if (!rsiExtremeReversal && emaPullback && emaPullback.index >= candles.length - 6) {
     if (trend === 'BULLISH' && emaPullback.type === 'BUY') {
       side = 'BUY'
@@ -212,5 +214,6 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
     divergence,
     structureSignal,
     emaPullback: pullbackRecent,
+    ema50Pullback: ema50Pullback && ema50Pullback.index >= candles.length - 6 ? ema50Pullback : null,
   }
 }
