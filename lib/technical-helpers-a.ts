@@ -31,6 +31,8 @@ export type EmaPullbackSignal = {
   index: number
   price: number
   ema20: number
+  emaValue: number
+  emaPeriod: 20 | 50
 }
 
 export type TechnicalResult = {
@@ -57,8 +59,9 @@ export type TechnicalResult = {
   divergence: Divergence | null
   /** Premium: trend structure break + retest (faqat NEUTRAL) */
   structureSignal: StructureSignal | null
-  /** Premium: EMA20 pullback (trend ichida) */
+  /** Premium: EMA20 va EMA50 pullback hodisalari alohida */
   emaPullback: EmaPullbackSignal | null
+  ema50Pullback: EmaPullbackSignal | null
 }
 
 export function ema(values: number[], period: number) {
