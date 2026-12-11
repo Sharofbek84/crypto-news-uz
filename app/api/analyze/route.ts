@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { analyze, Candle } from '@/lib/technical'
-import { longLevels, shortLevels, fmt, detectEmaPullback } from '@/lib/technical-helpers'
+import { longLevels, shortLevels, fmt, detectEmaPullback, detectEma50Pullback } from '@/lib/technical-helpers'
 
 const ALIASES: Record<string, string> = {
   BTC: 'BTC', ETH: 'ETH', LTC: 'LTC', SOL: 'SOL', BNB: 'BNB', NEAR: 'NEAR', GRAM: 'GRAM', SUI: 'SUI', APT: 'APT', ATOM: 'ATOM', XAUT: 'XAUT', XRP: 'XRP', XLM: 'XLM', TRX: 'TRX', HYPE: 'HYPE', BCH: 'BCH', ZEC: 'ZEC', LINK: 'LINK', AVAX: 'AVAX', ONDO: 'ONDO', WLD: 'WLD',
@@ -202,7 +202,7 @@ async function notifyTelegramForNewSignal(
     trend?: string
     rsi?: number
     eventId?: string
-    eventType?: 'EMA20_PULLBACK'
+    eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK'
   }
 }> {
   if (!TELEGRAM_INTERVALS.has(interval)) return { tracked: false, telegram: false, reason: 'interval' }
@@ -261,15 +261,18 @@ async function notifyTelegramForNewSignal(
     return { tracked: false, telegram: false, reason: 'h4-filter-insufficient-data' }
   }
   const h4Direction = analyze(h4ClosedForPullback, '4h').side
-  const timeframePullback = detectEmaPullback(closedCandles, { lookback: 1, cooldown: 0 })
-  const isEmaPullbackEvent = Boolean(
-    timeframePullback &&
-    timeframePullback.index === closedCandles.length - 1 &&
-    timeframePullback.type === h4Direction
+  const pullback20 = detectEmaPullback(closedCandles, { lookback: 1, cooldown: 0 })
+  const pullback50 = detectEma50Pullback(closedCandles, { lookback: 1, cooldown: 0 })
+  const validPullbacks = [pullback20, pullback50].filter((event) =>
+    event && event.index === closedCandles.length - 1 && event.type === h4Direction
   )
+  // EMA20 va EMA50 teng ustuvor; har biri o'z eventType/eventId bilan qayd etiladi.
+  // Bitta coin/timeframe uchun bitta kandidat siyosati saqlanadi.
+  const timeframePullback = validPullbacks.length
+    ? validPullbacks.sort((a, b) => b!.index - a!.index)[0]!
+    : null
+  const isEmaPullbackEvent = Boolean(timeframePullback)
 
-  // Pullback hodisasi BUY↔SELL almashishidan qat'i nazar alohida signal bo'ladi.
-  // Pullback bo'lmasa, avvalgi side-change qoidasi saqlanadi.
   if (!isEmaPullbackEvent && current.side === previous.side) {
     return { tracked: false, telegram: false, reason: 'same-side' }
   }
@@ -300,9 +303,9 @@ async function notifyTelegramForNewSignal(
     sl: signalLevels.invalidation,
     trend: current.trend,
     rsi: current.rsi,
-    ...(isEmaPullbackEvent ? {
-      eventId: `${symbol.toUpperCase()}:${interval}:${signalSide}:${closedCandles.at(-1)?.time ?? 0}`,
-      eventType: 'EMA20_PULLBACK' as const,
+    ...(isEmaPullbackEvent && timeframePullback ? {
+      eventId: `${symbol.toUpperCase()}:${interval}:EMA${timeframePullback.emaPeriod}:${signalSide}:${closedCandles.at(-1)?.time ?? 0}`,
+      eventType: timeframePullback.emaPeriod === 50 ? 'EMA50_PULLBACK' as const : 'EMA20_PULLBACK' as const,
     } : {}),
   }
 
@@ -396,7 +399,7 @@ export async function GET(req: NextRequest) {
 
     // H1, D1 va W1 grafiklarida faqat H4 yo'nalishiga mos EMA20 pullback belgisi ko'rsatiladi.
     // H4 grafigida esa o'z timeframe'ining pullback belgisi saqlanadi.
-    if (result.emaPullback) {
+    if (result.emaPullback || result.ema50Pullback) {
       let h4MarkerDirection: 'BUY' | 'SELL' | null = null
       if (interval === '4h') {
         h4MarkerDirection = result.side
@@ -409,8 +412,12 @@ export async function GET(req: NextRequest) {
           h4MarkerDirection = analyze(h4ForMarker, '4h').side
         }
       }
-      if (h4MarkerDirection && result.emaPullback.type !== h4MarkerDirection) {
-        result = { ...result, emaPullback: null }
+      if (h4MarkerDirection) {
+        result = {
+          ...result,
+          emaPullback: result.emaPullback?.type === h4MarkerDirection ? result.emaPullback : null,
+          ema50Pullback: result.ema50Pullback?.type === h4MarkerDirection ? result.ema50Pullback : null,
+        }
       }
     }
 
@@ -433,7 +440,7 @@ export async function GET(req: NextRequest) {
         trend?: string
         rsi?: number
         eventId?: string
-        eventType?: 'EMA20_PULLBACK'
+        eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK'
       }
     } | null = null
     if (isScannerRequest && TELEGRAM_INTERVALS.has(interval)) {
