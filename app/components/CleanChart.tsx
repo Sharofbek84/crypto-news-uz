@@ -24,6 +24,7 @@ type Result = {
   side?: string
   signalTone?: 'strong' | 'caution' | null
   signalBlocked?: boolean
+  rsiExtremeReversal?: 'BUY' | 'SELL' | null
   support: number[]
   resistance: number[]
   entryLow: number
@@ -198,7 +199,7 @@ export default function CleanChart({
             <line key={v} x1={L} x2={plotRight} y1={ry(v)} y2={ry(v)} stroke="#3a4658" strokeDasharray="4 6" />
           ))}
           <text x={L} y="28" fill="#f0b90b" fontSize="18" fontWeight="800">
-            {coin}/USDT · {tf} · {result.signalBlocked ? 'SIGNAL YO‘Q' : result.signalTone === 'caution' ? `EHTIYOTKOR ${isSell ? 'SELL' : 'BUY'}` : isSell ? 'SELL' : 'BUY'}
+            {coin}/USDT · {tf} · {result.signalBlocked ? 'SIGNAL YO‘Q' : result.rsiExtremeReversal ? `EHTIYOTKOR ${isSell ? 'SELL' : 'BUY'}` : isSell ? 'SELL' : 'BUY'}
           </text>
           <text x={L} y="50" fill="#9aa7b8" fontSize="12">
             O {money(last?.open || 0)}   H {money(last?.high || 0)}   L {money(last?.low || 0)}   C {money(latest)}{'  '}
