@@ -25,6 +25,7 @@ type Result = {
   signalTone?: 'strong' | 'caution' | null
   signalBlocked?: boolean
   rsiExtremeReversal?: 'BUY' | 'SELL' | null
+  priceLevelRejection?: { type: 'BUY' | 'SELL'; index: number; price: number; level: number } | null
   support: number[]
   resistance: number[]
   entryLow: number
@@ -286,6 +287,14 @@ export default function CleanChart({
                 />
               </g>
             )}
+
+
+          {result.priceLevelRejection && result.priceLevelRejection.index >= 0 && result.priceLevelRejection.index < candles.length && (() => {
+            const s = result.priceLevelRejection!
+            const cx = x(s.index)
+            const cy = y(s.price)
+            return <g key={`sr-rejection-${s.index}`}><circle cx={cx} cy={cy} r="9" fill="none" stroke={s.type === 'BUY' ? '#20d67a' : '#ff4d5a'} strokeWidth="2" /><text x={cx} y={s.type === 'BUY' ? cy + 25 : cy - 14} textAnchor="middle" fontSize="9" fontWeight="700" fill={s.type === 'BUY' ? '#20d67a' : '#ff4d5a'}>S/R {s.type}</text></g>
+          })()}
 
           {result.emaPullback &&
             result.emaPullback.index >= 0 &&
