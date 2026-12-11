@@ -366,22 +366,22 @@ export async function GET(req: NextRequest) {
             // unga mos narx darajalari H4 filtri bo'yicha olinadi.
             summary: h4AllowedSide === 'SELL'
               ? result.trend === 'NEUTRAL'
-                ? `H1 grafikda trend NEUTRAL, biroq bearish momentum belgilari mavjud. ` +
+                ? `H1 grafikda trend NEUTRAL: EMA, RSI va MACD to'liq mos emas, ammo H4 filtri SELL yo'nalishini belgiladi. ` +
                   `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, pasayish ehtimoli bor. ` +
                   `Agar narx ${fmt(levels.invalidation)} dan yuqorisida yopilsa, signal bekor bo'ladi.`
                 : result.trend === 'BEARISH'
-                  ? `H1 grafikda trend BEARISH. ` +
+                  ? `H1 grafikda trend BEARISH: narx EMA20 ostida, EMA20 EMA50 dan pastda, RSI va MACD bearish holatni tasdiqlaydi. Signal yo'nalishi H4 filtri bilan ham mos. ` +
                     `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, pasayish ehtimoli bor. ` +
                     `Agar narx ${fmt(levels.invalidation)} dan yuqorisida yopilsa, signal bekor bo'ladi.`
                   : `H1 grafikda trend BULLISH, biroq H4 filtri SELL yo'nalishini belgiladi. ` +
                     `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, pasayish ehtimoli bor. ` +
                     `Agar narx ${fmt(levels.invalidation)} dan yuqorisida yopilsa, signal bekor bo'ladi.`
               : result.trend === 'NEUTRAL'
-                ? `H1 grafikda trend NEUTRAL, biroq bullish momentum belgilari mavjud. ` +
+                ? `H1 grafikda trend NEUTRAL: EMA, RSI va MACD to'liq mos emas, ammo H4 filtri BUY yo'nalishini belgiladi. ` +
                   `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, o'sish ehtimoli bor. ` +
                   `Agar narx ${fmt(levels.invalidation)} dan pastida yopilsa, signal bekor bo'ladi.`
                 : result.trend === 'BULLISH'
-                  ? `H1 grafikda trend BULLISH. ` +
+                  ? `H1 grafikda trend BULLISH: narx EMA20 ustida, EMA20 EMA50 dan yuqorida, RSI va MACD bullish holatni tasdiqlaydi. Signal yo'nalishi H4 filtri bilan ham mos. ` +
                     `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, o'sish ehtimoli bor. ` +
                     `Agar narx ${fmt(levels.invalidation)} dan pastida yopilsa, signal bekor bo'ladi.`
                   : `H1 grafikda trend BEARISH, biroq H4 filtri BUY yo'nalishini belgiladi. ` +
