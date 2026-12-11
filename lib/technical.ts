@@ -101,6 +101,8 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
     }
   }
 
+  const signalBlocked = (r < 30 && side === 'SELL') || (r > 70 && side === 'BUY')
+
   // Break+Retest struktura signallari o'chirilgan (BUY/SELL va grafik markerlar)
   const structureSignal = null
 
@@ -216,6 +218,8 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
     trend,
     side,
     signalTone: neutralTone,
+    signalBlocked,
+    rsiExtremeReversal,
     support,
     resistance,
     entryLow,
