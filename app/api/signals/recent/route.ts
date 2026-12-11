@@ -15,6 +15,7 @@ export type RecentSignal = {
   sl: number
   trend?: string | null
   rsi?: number | null
+  eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | null
   createdAt: string
 }
 
