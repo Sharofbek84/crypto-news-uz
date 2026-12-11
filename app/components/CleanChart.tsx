@@ -283,6 +283,32 @@ export default function CleanChart({
               </g>
             )}
 
+          {result.emaPullback &&
+            result.emaPullback.index >= 0 &&
+            result.emaPullback.index < candles.length &&
+            (() => {
+              const s = result.emaPullback!
+              const cx = x(s.index)
+              const cy = y(s.price)
+              return s.type === 'BUY' ? (
+                <polygon
+                  key={`pb20-buy-${s.index}`}
+                  points={`${cx},${cy + 5} ${cx - 7},${cy + 18} ${cx + 7},${cy + 18}`}
+                  fill="#20d67a"
+                  stroke="#0b1a12"
+                  strokeWidth="1"
+                />
+              ) : (
+                <polygon
+                  key={`pb20-sell-${s.index}`}
+                  points={`${cx},${cy - 5} ${cx - 7},${cy - 18} ${cx + 7},${cy - 18}`}
+                  fill="#ff4d5a"
+                  stroke="#1a0b0d"
+                  strokeWidth="1"
+                />
+              )
+            })()}
+
           {result.ema50Pullback &&
             result.ema50Pullback.index >= 0 &&
             result.ema50Pullback.index < candles.length &&
@@ -290,8 +316,22 @@ export default function CleanChart({
               const s = result.ema50Pullback!
               const cx = x(s.index) + 10
               const cy = y(s.price)
-              return (
-
+              return s.type === 'BUY' ? (
+                <polygon
+                  key={`pb50-buy-${s.index}`}
+                  points={`${cx},${cy + 5} ${cx - 7},${cy + 18} ${cx + 7},${cy + 18}`}
+                  fill="#20d67a"
+                  stroke="#0b1a12"
+                  strokeWidth="1"
+                />
+              ) : (
+                <polygon
+                  key={`pb50-sell-${s.index}`}
+                  points={`${cx},${cy - 5} ${cx - 7},${cy - 18} ${cx + 7},${cy - 18}`}
+                  fill="#ff4d5a"
+                  stroke="#1a0b0d"
+                  strokeWidth="1"
+                />
               )
             })()}
 
