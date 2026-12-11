@@ -12,10 +12,55 @@ import {
   fmt,
   detectEmaPullback,
   detectEma50Pullback,
+  findSwingPoints,
 } from './technical-helpers'
 
 export type { Candle, Divergence, TechnicalResult, StructureSignal, EmaPullbackSignal } from './technical-helpers'
 export { ema, rsi }
+
+
+/** Support/Resistance rejection: faqat yopilgan sham, kamida ikki marta sinovdan o'tgan daraja va aniq wick rejection. */
+function detectPriceLevelRejection(candles: Candle[]): { type: 'BUY' | 'SELL'; index: number; price: number; level: number } | null {
+  if (candles.length < 30) return null
+  const last = candles[candles.length - 1]
+  const history = candles.slice(0, -1)
+  const swings = findSwingPoints(history.slice(-90), 2, 2)
+  if (!swings.length) return null
+  const ranges = history.slice(-15).map((c, i, a) => {
+    const prev = a[i - 1]
+    return Math.max(c.high - c.low, prev ? Math.abs(c.high - prev.close) : 0, prev ? Math.abs(c.low - prev.close) : 0)
+  })
+  const atr = ranges.reduce((sum, value) => sum + value, 0) / Math.max(1, ranges.length)
+  if (!Number.isFinite(atr) || atr <= 0) return null
+  const tolerance = atr * 0.22
+  const body = Math.max(Math.abs(last.close - last.open), atr * 0.04)
+  const candleRange = Math.max(last.high - last.low, 0.00000001)
+  const lowerWick = Math.min(last.open, last.close) - last.low
+  const upperWick = last.high - Math.max(last.open, last.close)
+  const index = candles.length - 1
+  const levelsFor = (type: 'high' | 'low') => {
+    const prices = swings.filter(s => s.type === type).map(s => s.price)
+    return prices.map(level => ({
+      level,
+      touches: prices.filter(price => Math.abs(price - level) <= tolerance).length,
+      distance: Math.abs((type === 'low' ? last.low : last.high) - level),
+    })).filter(item => item.touches >= 2 && item.distance <= tolerance * 1.5)
+      .sort((a, b) => a.distance - b.distance)
+  }
+  const support = levelsFor('low')[0]
+  if (support && last.low <= support.level + tolerance && last.close > support.level &&
+      lowerWick >= body * 1.25 && lowerWick / candleRange >= 0.35 &&
+      (last.close - last.low) / candleRange >= 0.65) {
+    return { type: 'BUY', index, price: last.low, level: support.level }
+  }
+  const resistance = levelsFor('high')[0]
+  if (resistance && last.high >= resistance.level - tolerance && last.close < resistance.level &&
+      upperWick >= body * 1.25 && upperWick / candleRange >= 0.35 &&
+      (last.high - last.close) / candleRange >= 0.65) {
+    return { type: 'SELL', index, price: last.high, level: resistance.level }
+  }
+  return null
+}
 
 export function analyze(candles: Candle[], interval: string = '1h'): TechnicalResult {
   const closes = candles.map((c) => c.close)
@@ -109,6 +154,7 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
   // EMA pullback — grafik uchburchak. RSI 30/70 qaytish signali bo'lsa side'ni o'zgartirmaydi.
   const emaPullback = detectEmaPullback(candles)
   const ema50Pullback = detectEma50Pullback(candles)
+  const priceLevelRejection = detectPriceLevelRejection(candles)
   if (!rsiExtremeReversal && emaPullback && emaPullback.index >= candles.length - 6) {
     if (trend === 'BULLISH' && emaPullback.type === 'BUY') {
       side = 'BUY'
@@ -233,5 +279,6 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
     structureSignal,
     emaPullback: pullbackRecent,
     ema50Pullback: ema50PullbackRecent,
+    priceLevelRejection,
   }
 }
