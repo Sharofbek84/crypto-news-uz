@@ -245,6 +245,10 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
     }
   }
 
+  if (priceLevelRejection && priceLevelRejection.type === side) {
+    summary += ` Narx ${fmt(priceLevelRejection.level)} ${side === 'BUY' ? 'support' : 'resistance'} darajasidan qaytdi: yopilgan shamda ${side === 'BUY' ? 'uzun pastki soya va daraja ustida yopilish' : 'uzun yuqori soya va daraja ostida yopilish'} tasdiqlandi. Narx darajasidan qaytish signali.`
+  }
+
   // Pullback sababi mavjud asosiy xulosa bilan bitta matnga birlashtiriladi.
   if (!rsiExtremeReversal) {
     const activePullback = ema50PullbackRecent ?? pullbackRecent;
