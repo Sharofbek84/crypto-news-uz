@@ -399,7 +399,6 @@ export async function GET(req: NextRequest) {
                     `Agar narx ${fmt(levels.invalidation)} dan pastida yopilsa, signal bekor bo'ladi.`,
           }
         }
-        }
       }
     }
 
