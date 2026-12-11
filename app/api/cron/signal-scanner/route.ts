@@ -45,7 +45,7 @@ async function scanOne(baseUrl: string, symbol: string, interval: string, secret
           trend?: string
           rsi?: number
           eventId?: string
-          eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK'
+          eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION'
         }
       }
     | null
@@ -95,7 +95,7 @@ export async function GET(request: NextRequest) {
       trend?: string
       rsi?: number
       eventId?: string
-      eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK'
+      eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION'
     }
   }> = []
   const errors: string[] = []
