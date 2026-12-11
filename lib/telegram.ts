@@ -8,6 +8,7 @@ type TelegramSignal = {
   sl: number
   trend?: string
   rsi?: number
+  eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK'
 }
 
 function formatPrice(value: number): string {
@@ -34,6 +35,7 @@ export async function sendTelegramSignal(signal: TelegramSignal): Promise<void> 
     `${emoji} ${signal.symbol}/USDT — ${signal.side} SIGNAL`,
     '',
     `⏱ ${signal.timeframe}`,
+    ...(signal.eventType ? [`📍 ${signal.eventType === 'EMA50_PULLBACK' ? 'EMA50 Pullback' : 'EMA20 Pullback'}`] : []),
     '',
     `🎯 Entry: ${formatEntry(signal.entryLow, signal.entryHigh)}`,
     `TP1: ${formatPrice(signal.tp[0])}`,
