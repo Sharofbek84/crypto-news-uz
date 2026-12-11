@@ -261,13 +261,16 @@ async function notifyTelegramForNewSignal(
     return { tracked: false, telegram: false, reason: 'h4-filter-insufficient-data' }
   }
   const h4Direction = analyze(h4ClosedForPullback, '4h').side
-  const pullback20 = detectEmaPullback(closedCandles, { lookback: 1, cooldown: 0 })
-  const pullback50 = detectEma50Pullback(closedCandles, { lookback: 1, cooldown: 0 })
+  const pullback20 = detectEmaPullback(closedCandles, { lookback: 2, cooldown: 0 })
+  const pullback50 = detectEma50Pullback(closedCandles, { lookback: 2, cooldown: 0 })
+  const latestClosedIndex = closedCandles.length - 1
   const validPullbacks = [pullback20, pullback50].filter((event) =>
-    event && event.index === closedCandles.length - 1 && event.type === h4Direction
+    event &&
+    event.index >= latestClosedIndex - 1 &&
+    event.index <= latestClosedIndex &&
+    event.type === h4Direction
   )
-  // Ikkala pullback bir shamda aniqlansa EMA50 ustuvor.
-  // Hozirgi scanner faqat oxirgi yopilgan shamdagi hodisani qabul qiladi.
+  // EMA20 va EMA50 bir shamda yoki yonma-yon (1 sham farq bilan) chiqsa EMA50 ustuvor.
   const timeframePullback = validPullbacks.length
     ? validPullbacks.sort((a, b) =>
         Number(b!.emaPeriod === 50) - Number(a!.emaPeriod === 50) ||
@@ -307,7 +310,7 @@ async function notifyTelegramForNewSignal(
     trend: current.trend,
     rsi: current.rsi,
     ...(isEmaPullbackEvent && timeframePullback ? {
-      eventId: `${symbol.toUpperCase()}:${interval}:EMA${timeframePullback.emaPeriod}:${signalSide}:${closedCandles.at(-1)?.time ?? 0}`,
+      eventId: `${symbol.toUpperCase()}:${interval}:EMA${timeframePullback.emaPeriod}:${signalSide}:${closedCandles[timeframePullback.index]?.time ?? 0}`,
       eventType: timeframePullback.emaPeriod === 50 ? 'EMA50_PULLBACK' as const : 'EMA20_PULLBACK' as const,
     } : {}),
   }
