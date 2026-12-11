@@ -423,6 +423,10 @@ export async function GET(req: NextRequest) {
       result = await alignHigherTimeframeToH4(symbol, interval, analysisCandles, result)
     }
 
+    // Narx darajasidan qaytish belgisi ham yakuniy H4 yo'nalishiga mos bo'lishi shart.
+    if (result.priceLevelRejection && result.priceLevelRejection.type !== result.side) {
+      result = { ...result, priceLevelRejection: null }
+    }
     // H1, D1 va W1 grafiklarida faqat H4 yo'nalishiga mos EMA20 pullback belgisi ko'rsatiladi.
     // H4 grafigida esa o'z timeframe'ining pullback belgisi saqlanadi.
     if (result.emaPullback || result.ema50Pullback) {
