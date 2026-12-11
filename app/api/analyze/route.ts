@@ -266,10 +266,13 @@ async function notifyTelegramForNewSignal(
   const validPullbacks = [pullback20, pullback50].filter((event) =>
     event && event.index === closedCandles.length - 1 && event.type === h4Direction
   )
-  // EMA20 va EMA50 teng ustuvor; har biri o'z eventType/eventId bilan qayd etiladi.
-  // Bitta coin/timeframe uchun bitta kandidat siyosati saqlanadi.
+  // Ikkala pullback bir shamda aniqlansa EMA50 ustuvor.
+  // Hozirgi scanner faqat oxirgi yopilgan shamdagi hodisani qabul qiladi.
   const timeframePullback = validPullbacks.length
-    ? validPullbacks.sort((a, b) => b!.index - a!.index)[0]!
+    ? validPullbacks.sort((a, b) =>
+        Number(b!.emaPeriod === 50) - Number(a!.emaPeriod === 50) ||
+        b!.index - a!.index
+      )[0]!
     : null
   const isEmaPullbackEvent = Boolean(timeframePullback)
 
