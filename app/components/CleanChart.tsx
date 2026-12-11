@@ -283,35 +283,6 @@ export default function CleanChart({
               </g>
             )}
 
-          {result.emaPullback &&
-            result.emaPullback.index >= 0 &&
-            result.emaPullback.index < candles.length &&
-            (() => {
-              const s = result.emaPullback!
-              const cx = x(s.index)
-              const cy = y(s.price)
-              if (s.type === 'BUY') {
-                return (
-                  <polygon
-                    key={`pb-buy-${s.index}`}
-                    points={`${cx},${cy + 5} ${cx - 7},${cy + 18} ${cx + 7},${cy + 18}`}
-                    fill="#20d67a"
-                    stroke="#0b1a12"
-                    strokeWidth="1"
-                  />
-                )
-              }
-              return (
-                <polygon
-                  key={`pb-sell-${s.index}`}
-                  points={`${cx},${cy - 5} ${cx - 7},${cy - 18} ${cx + 7},${cy - 18}`}
-                  fill="#ff4d5a"
-                  stroke="#1a0b0d"
-                  strokeWidth="1"
-                />
-              )
-            })()}
-
           {result.ema50Pullback &&
             result.ema50Pullback.index >= 0 &&
             result.ema50Pullback.index < candles.length &&
