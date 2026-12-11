@@ -11,6 +11,8 @@ export type Divergence = {
   type: 'bullish' | 'bearish'
   i1: number
   i2: number
+  rsiI1: number
+  rsiI2: number
   price1: number
   price2: number
   rsi1: number
