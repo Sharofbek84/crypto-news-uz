@@ -45,7 +45,7 @@ async function scanOne(baseUrl: string, symbol: string, interval: string, secret
           trend?: string
           rsi?: number
           eventId?: string
-          eventType?: 'EMA20_PULLBACK'
+          eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK'
         }
       }
     | null
@@ -95,7 +95,7 @@ export async function GET(request: NextRequest) {
       trend?: string
       rsi?: number
       eventId?: string
-      eventType?: 'EMA20_PULLBACK'
+      eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK'
     }
   }> = []
   const errors: string[] = []
@@ -177,6 +177,7 @@ export async function GET(request: NextRequest) {
           sl: signal.sl,
           trend: signal.trend || null,
           rsi: signal.rsi ?? null,
+          eventType: signal.eventType || null,
           createdAt: new Date().toISOString(),
         }
         await redis.lpush(PREMIUM_RECENT_SIGNALS_KEY, JSON.stringify(record))
