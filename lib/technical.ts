@@ -136,8 +136,14 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
       : Math.min(invalidation, last * 0.97)
 
   const tf = tfLabel(interval)
+  const ema50PullbackRecent =
+    ema50Pullback && ema50Pullback.index >= candles.length - 6 ? ema50Pullback : null
   const pullbackRecent =
-    emaPullback && emaPullback.index >= candles.length - 6 ? emaPullback : null
+    emaPullback &&
+    emaPullback.index >= candles.length - 6 &&
+    !(ema50PullbackRecent && Math.abs(emaPullback.index - ema50PullbackRecent.index) <= 1)
+      ? emaPullback
+      : null
 
   let bullish: string
   let bearish: string
@@ -214,6 +220,6 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
     divergence,
     structureSignal,
     emaPullback: pullbackRecent,
-    ema50Pullback: ema50Pullback && ema50Pullback.index >= candles.length - 6 ? ema50Pullback : null,
+    ema50Pullback: ema50PullbackRecent,
   }
 }
