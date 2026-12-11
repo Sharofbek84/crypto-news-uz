@@ -320,9 +320,7 @@ export default function CleanChart({
               const cx = x(s.index) + 10
               const cy = y(s.price)
               return (
-                <g key={`pb50-${s.index}`}>
-                  <circle cx={cx} cy={cy} r="8" fill={s.type === 'BUY' ? '#20d67a' : '#ff4d5a'} stroke="#ffffff" strokeWidth="1.5" />
-                </g>
+
               )
             })()}
 
