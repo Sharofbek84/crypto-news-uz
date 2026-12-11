@@ -221,8 +221,9 @@ export function structureWindow(interval: string) {
 }
 
 /**
- * RSI divergensiya: grafik + signal (RSI tasdiq bilan).
- * Pivotlar orasidagi masofa: 8–40 bar.
+ * RSI divergence: narx va RSI pivotlari mustaqil aniqlanadi.
+ * Narx Low faqat RSI Low bilan, narx High faqat RSI High bilan moslashtiriladi.
+ * RSI pivoti narx pivotidan ko'pi bilan 3 sham farq qilishi mumkin.
  */
 export function detectRsiDivergence(
   candles: Candle[],
@@ -236,79 +237,125 @@ export function detectRsiDivergence(
   const rs = rsiSeries(closes)
   const left = 2
   const right = 2
+  const matchTolerance = 3
   const start = Math.max(left, candles.length - searchBars)
 
-  type Pivot = { i: number; price: number; rsi: number }
-  const lows: Pivot[] = []
-  const highs: Pivot[] = []
+  type Pivot = { i: number; value: number }
+  const priceLows: Pivot[] = []
+  const priceHighs: Pivot[] = []
+  const rsiLows: Pivot[] = []
+  const rsiHighs: Pivot[] = []
 
   for (let i = start; i < candles.length - right; i++) {
-    const c = candles[i]
-    let isLow = true
-    let isHigh = true
+    const candle = candles[i]
+    let priceIsLow = true
+    let priceIsHigh = true
+    let rsiIsLow = true
+    let rsiIsHigh = true
+
     for (let j = 1; j <= left; j++) {
-      if (candles[i - j].low <= c.low) isLow = false
-      if (candles[i - j].high >= c.high) isHigh = false
+      if (candles[i - j].low <= candle.low) priceIsLow = false
+      if (candles[i - j].high >= candle.high) priceIsHigh = false
+      if (rs[i - j] <= rs[i]) rsiIsLow = false
+      if (rs[i - j] >= rs[i]) rsiIsHigh = false
     }
     for (let j = 1; j <= right; j++) {
-      if (candles[i + j].low <= c.low) isLow = false
-      if (candles[i + j].high >= c.high) isHigh = false
+      if (candles[i + j].low <= candle.low) priceIsLow = false
+      if (candles[i + j].high >= candle.high) priceIsHigh = false
+      if (rs[i + j] <= rs[i]) rsiIsLow = false
+      if (rs[i + j] >= rs[i]) rsiIsHigh = false
     }
-    if (isLow) lows.push({ i, price: c.low, rsi: rs[i] })
-    if (isHigh) highs.push({ i, price: c.high, rsi: rs[i] })
+
+    if (priceIsLow) priceLows.push({ i, value: candle.low })
+    if (priceIsHigh) priceHighs.push({ i, value: candle.high })
+    if (rsiIsLow) rsiLows.push({ i, value: rs[i] })
+    if (rsiIsHigh) rsiHighs.push({ i, value: rs[i] })
   }
 
+  type MatchedPivot = { priceI: number; price: number; rsiI: number; rsi: number }
+  const matchPivots = (prices: Pivot[], oscillator: Pivot[]): MatchedPivot[] => {
+    const usedRsiIndices = new Set<number>()
+    const matched: MatchedPivot[] = []
+
+    for (const pricePivot of prices) {
+      const candidates = oscillator
+        .filter((rsiPivot) =>
+          Math.abs(rsiPivot.i - pricePivot.i) <= matchTolerance &&
+          !usedRsiIndices.has(rsiPivot.i)
+        )
+        .sort((a, b) =>
+          Math.abs(a.i - pricePivot.i) - Math.abs(b.i - pricePivot.i)
+        )
+      const rsiPivot = candidates[0]
+      if (!rsiPivot) continue
+
+      usedRsiIndices.add(rsiPivot.i)
+      matched.push({
+        priceI: pricePivot.i,
+        price: pricePivot.value,
+        rsiI: rsiPivot.i,
+        rsi: rsiPivot.value,
+      })
+    }
+    return matched
+  }
+
+  const matchedLows = matchPivots(priceLows, rsiLows)
+  const matchedHighs = matchPivots(priceHighs, rsiHighs)
   const rsiEps = 0.5
-  let best: Divergence | null = null
+  const candidates: Divergence[] = []
 
-  if (lows.length >= 2) {
-    const p2 = lows[lows.length - 1]
-    for (let a = 0; a < lows.length - 1; a++) {
-      const p1 = lows[a]
-      const dist = p2.i - p1.i
-      if (dist < lookbackMin || dist > lookbackMax) continue
+  if (matchedLows.length >= 2) {
+    const p2 = matchedLows[matchedLows.length - 1]
+    for (let a = matchedLows.length - 2; a >= 0; a--) {
+      const p1 = matchedLows[a]
+      const distance = p2.priceI - p1.priceI
+      if (distance < lookbackMin || distance > lookbackMax) continue
+
+      // Bullish: narxning pastroq Low'i va RSI ning balandroq Low'i.
       if (p2.price < p1.price && p2.rsi > p1.rsi + rsiEps) {
-        if (!best || best.type !== 'bullish' || p1.i > best.i1) {
-          best = {
-            type: 'bullish',
-            i1: p1.i,
-            i2: p2.i,
-            price1: p1.price,
-            price2: p2.price,
-            rsi1: p1.rsi,
-            rsi2: p2.rsi,
-          }
-        }
-      }
-    }
-  }
-
-  if (highs.length >= 2) {
-    const p2 = highs[highs.length - 1]
-    for (let a = 0; a < highs.length - 1; a++) {
-      const p1 = highs[a]
-      const dist = p2.i - p1.i
-      if (dist < lookbackMin || dist > lookbackMax) continue
-      if (p2.price > p1.price && p2.rsi < p1.rsi - rsiEps) {
-        const bear: Divergence = {
-          type: 'bearish',
-          i1: p1.i,
-          i2: p2.i,
+        candidates.push({
+          type: 'bullish',
+          i1: p1.priceI,
+          i2: p2.priceI,
+          rsiI1: p1.rsiI,
+          rsiI2: p2.rsiI,
           price1: p1.price,
           price2: p2.price,
           rsi1: p1.rsi,
           rsi2: p2.rsi,
-        }
-        if (
-          !best ||
-          bear.i2 > best.i2 ||
-          (bear.i2 === best.i2 && bear.i1 > best.i1)
-        ) {
-          best = bear
-        }
+        })
+        break
       }
     }
   }
 
-  return best
+  if (matchedHighs.length >= 2) {
+    const p2 = matchedHighs[matchedHighs.length - 1]
+    for (let a = matchedHighs.length - 2; a >= 0; a--) {
+      const p1 = matchedHighs[a]
+      const distance = p2.priceI - p1.priceI
+      if (distance < lookbackMin || distance > lookbackMax) continue
+
+      // Bearish: narxning balandroq High'i va RSI ning pastroq High'i.
+      if (p2.price > p1.price && p2.rsi < p1.rsi - rsiEps) {
+        candidates.push({
+          type: 'bearish',
+          i1: p1.priceI,
+          i2: p2.priceI,
+          rsiI1: p1.rsiI,
+          rsiI2: p2.rsiI,
+          price1: p1.price,
+          price2: p2.price,
+          rsi1: p1.rsi,
+          rsi2: p2.rsi,
+        })
+        break
+      }
+    }
+  }
+
+  return candidates.sort((a, b) =>
+    b.i2 - a.i2 || b.i1 - a.i1
+  )[0] ?? null
 }
