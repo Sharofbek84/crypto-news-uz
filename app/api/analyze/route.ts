@@ -151,6 +151,9 @@ async function alignHigherTimeframeToH4(
 
   const h4 = analyze(h4Candles, '4h')
   const alignedSide: 'BUY' | 'SELL' = h4.side
+  if (result.rsiExtremeReversal && result.side !== alignedSide) {
+    return { ...result, signalBlocked: true }
+  }
   if (result.side === alignedSide) return result
 
   const lastPrice = candles.at(-1)?.close ?? 0
@@ -223,6 +226,7 @@ async function notifyTelegramForNewSignal(
   if (previousCandles.length < 60) return { tracked: false, telegram: false, reason: 'few-prev' }
 
   const previous = analyze(previousCandles, interval)
+  if (current.signalBlocked) return { tracked: false, telegram: false, reason: 'rsi-extreme-direction-blocked' }
 
   // H1 va D1 signal yo'nalishini H4 ning yopilgan shamlar asosidagi yakuniy tomoni belgilaydi.
   // TF o'z signal hodisasini aniqlaydi, ammo yuboriladigan yo'nalish va darajalar H4 bilan moslanadi.
@@ -234,6 +238,10 @@ async function notifyTelegramForNewSignal(
     }
 
     const h4 = analyze(h4Candles, '4h')
+    if (current.signalBlocked) return { tracked: false, telegram: false, reason: 'rsi-extreme-direction-blocked' }
+    if (current.rsiExtremeReversal && current.side !== h4.side) {
+      return { tracked: false, telegram: false, reason: 'rsi-reversal-conflicts-with-h4' }
+    }
     signalSide = h4.side
     const lastPrice = closedCandles.at(-1)?.close ?? 0
     const alignedLevels = signalSide === 'SELL'
@@ -343,10 +351,12 @@ export async function GET(req: NextRequest) {
       const h4Candles = h4Raw.length > 1 ? h4Raw.slice(0, -1) : h4Raw
       if (h4Candles.length >= 60) {
         const h4 = analyze(h4Candles, '4h')
-        // Saytdagi H1 SIGNAL H4 analizining yakuniy SIGNAL tomoniga teng bo'lishi shart.
+        // H4 yo'nalishi asosiy. RSI ekstremal zonadan qaytish signali H4 ga zid bo'lsa,
+        // uni qarama-qarshi signalga aylantirmaymiz — signalni bloklaymiz.
         const h4AllowedSide: 'BUY' | 'SELL' = h4.side
-
-        {
+        if (result.rsiExtremeReversal && result.side !== h4AllowedSide) {
+          result = { ...result, signalBlocked: true }
+        } else {
           const lastPrice = analysisCandles.at(-1)?.close ?? 0
           const levels = h4AllowedSide === 'SELL'
             ? shortLevels(analysisCandles, lastPrice, '1h')
@@ -388,6 +398,7 @@ export async function GET(req: NextRequest) {
                     `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, o'sish ehtimoli bor. ` +
                     `Agar narx ${fmt(levels.invalidation)} dan pastida yopilsa, signal bekor bo'ladi.`,
           }
+        }
         }
       }
     }
