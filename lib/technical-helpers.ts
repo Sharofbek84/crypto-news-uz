@@ -13,4 +13,4 @@ export {
   shortLevels,
 } from './technical-helpers-b'
 export { detectStructureBreakRetest } from './structure-break'
-export { detectEmaPullback } from './ema-pullback'
+export { detectEmaPullback, detectEma50Pullback } from './ema-pullback'
