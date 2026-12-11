@@ -67,6 +67,8 @@ export type TechnicalResult = {
   /** Premium: EMA20 va EMA50 pullback hodisalari alohida */
   emaPullback: EmaPullbackSignal | null
   ema50Pullback: EmaPullbackSignal | null
+  /** Support/Resistance darajasidan tasdiqlangan qaytish */
+  priceLevelRejection?: { type: 'BUY' | 'SELL'; index: number; price: number; level: number } | null
 }
 
 export function ema(values: number[], period: number) {
