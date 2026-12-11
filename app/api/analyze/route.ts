@@ -205,7 +205,7 @@ async function notifyTelegramForNewSignal(
     trend?: string
     rsi?: number
     eventId?: string
-    eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK'
+    eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION'
   }
 }> {
   if (!TELEGRAM_INTERVALS.has(interval)) return { tracked: false, telegram: false, reason: 'interval' }
@@ -285,13 +285,20 @@ async function notifyTelegramForNewSignal(
         b!.index - a!.index
       )[0]!
     : null
+  const priceLevelRejection = current.priceLevelRejection?.type === h4Direction ? current.priceLevelRejection : null
+  const isPriceLevelRejectionEvent = Boolean(priceLevelRejection)
   const isEmaPullbackEvent = Boolean(timeframePullback)
 
-  if (!isEmaPullbackEvent && current.side === previous.side) {
+  if (!isEmaPullbackEvent && !isPriceLevelRejectionEvent && current.side === previous.side) {
     return { tracked: false, telegram: false, reason: 'same-side' }
   }
 
-  if (isEmaPullbackEvent && timeframePullback) {
+  if (isPriceLevelRejectionEvent && priceLevelRejection) {
+    signalSide = h4Direction
+    const lastPrice = closedCandles.at(-1)?.close ?? 0
+    const rejectionLevels = signalSide === 'SELL' ? shortLevels(closedCandles, lastPrice, interval) : longLevels(closedCandles, lastPrice, interval)
+    signalLevels = { entryLow: rejectionLevels.entryLow, entryHigh: rejectionLevels.entryHigh, tp: rejectionLevels.tp, invalidation: rejectionLevels.invalidation }
+  } else if (isEmaPullbackEvent && timeframePullback) {
     signalSide = h4Direction
     const lastPrice = closedCandles.at(-1)?.close ?? 0
     const pullbackLevels = signalSide === 'SELL'
@@ -317,7 +324,10 @@ async function notifyTelegramForNewSignal(
     sl: signalLevels.invalidation,
     trend: current.trend,
     rsi: current.rsi,
-    ...(isEmaPullbackEvent && timeframePullback ? {
+    ...(isPriceLevelRejectionEvent && priceLevelRejection ? {
+      eventId: `${symbol.toUpperCase()}:${interval}:SR:${signalSide}:${closedCandles[priceLevelRejection.index]?.time ?? 0}:${priceLevelRejection.level.toPrecision(10)}`,
+      eventType: 'SR_REJECTION' as const,
+    } : isEmaPullbackEvent && timeframePullback ? {
       eventId: `${symbol.toUpperCase()}:${interval}:EMA${timeframePullback.emaPeriod}:${signalSide}:${closedCandles[timeframePullback.index]?.time ?? 0}`,
       eventType: timeframePullback.emaPeriod === 50 ? 'EMA50_PULLBACK' as const : 'EMA20_PULLBACK' as const,
     } : {}),
@@ -456,7 +466,7 @@ export async function GET(req: NextRequest) {
         trend?: string
         rsi?: number
         eventId?: string
-        eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK'
+        eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION'
       }
     } | null = null
     if (isScannerRequest && TELEGRAM_INTERVALS.has(interval)) {
