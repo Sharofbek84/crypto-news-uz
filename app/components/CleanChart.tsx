@@ -5,6 +5,8 @@ type Divergence = {
   type: 'bullish' | 'bearish'
   i1: number
   i2: number
+  rsiI1: number
+  rsiI2: number
   price1: number
   price2: number
   rsi1: number
@@ -349,16 +351,16 @@ export default function CleanChart({
               <circle cx={x(div.i1)} cy={y(div.price1)} r="4" fill={div.type === 'bullish' ? '#20d67a' : '#ff4d5a'} />
               <circle cx={x(div.i2)} cy={y(div.price2)} r="4" fill={div.type === 'bullish' ? '#20d67a' : '#ff4d5a'} />
               <line
-                x1={x(div.i1)}
+                x1={x(div.rsiI1)}
                 y1={ry(div.rsi1)}
-                x2={x(div.i2)}
+                x2={x(div.rsiI2)}
                 y2={ry(div.rsi2)}
                 stroke={div.type === 'bullish' ? '#20d67a' : '#ff4d5a'}
                 strokeWidth="2.2"
                 strokeDasharray="6 4"
               />
-              <circle cx={x(div.i1)} cy={ry(div.rsi1)} r="3.5" fill={div.type === 'bullish' ? '#20d67a' : '#ff4d5a'} />
-              <circle cx={x(div.i2)} cy={ry(div.rsi2)} r="3.5" fill={div.type === 'bullish' ? '#20d67a' : '#ff4d5a'} />
+              <circle cx={x(div.rsiI1)} cy={ry(div.rsi1)} r="3.5" fill={div.type === 'bullish' ? '#20d67a' : '#ff4d5a'} />
+              <circle cx={x(div.rsiI2)} cy={ry(div.rsi2)} r="3.5" fill={div.type === 'bullish' ? '#20d67a' : '#ff4d5a'} />
             </g>
           )}
 
