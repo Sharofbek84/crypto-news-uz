@@ -163,12 +163,12 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
         `EMA20/EMA50 va umumiy trenddan qat'i nazar, riskni hisobga oling. `
     } else if (trend === 'BEARISH') {
       summary =
-        `${tf} grafikda trend BEARISH. ` +
+        `${tf} grafikda trend BEARISH: narx EMA20 ostida, EMA20 EMA50 dan pastda, RSI 50 dan past va MACD histogrammasi salbiy. ` +
         `Agar ${fmt(entryLow)}–${fmt(entryHigh)} kirish zonasi saqlanib qolsa, pasayish ehtimoli bor. ` +
         `Agar narx ${fmt(invalidation)} dan yuqorisida yopilsa, signal bekor bo'ladi.`
     } else {
       summary =
-        `${tf} grafikda trend NEUTRAL, biroq bearish momentum belgilari mavjud. ` +
+        `${tf} grafikda trend NEUTRAL: EMA20 ${e20 < e50 ? 'EMA50 dan pastda' : e20 > e50 ? 'EMA50 dan yuqorida' : 'EMA50 bilan teng'}, RSI ${r.toFixed(1)} va MACD histogrammasi ${hist < 0 ? 'salbiy' : 'ijobiy'}; joriy mezonlar SELL yo‘nalishini ko‘rsatmoqda. ` +
         `Agar ${fmt(entryLow)}–${fmt(entryHigh)} kirish zonasi saqlanib qolsa, pasayish ehtimoli bor. ` +
         `Agar narx ${fmt(invalidation)} dan yuqorisida yopilsa, signal bekor bo'ladi.`
     }
@@ -186,29 +186,23 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
         `EMA20/EMA50 va umumiy trenddan qat'i nazar, riskni hisobga oling. `
     } else if (trend === 'BULLISH') {
       summary =
-        `${tf} grafikda trend BULLISH. ` +
+        `${tf} grafikda trend BULLISH: narx EMA20 ustida, EMA20 EMA50 dan yuqorida, RSI 50 yoki undan baland va MACD histogrammasi ijobiy. ` +
         `Agar ${fmt(entryLow)}–${fmt(entryHigh)} kirish zonasi saqlanib qolsa, o'sish ehtimoli bor. ` +
         `Agar narx ${fmt(invalidation)} dan pastida yopilsa, signal bekor bo'ladi.`
     } else {
       summary =
-        `${tf} grafikda trend NEUTRAL, biroq bullish momentum belgilari mavjud. ` +
+        `${tf} grafikda trend NEUTRAL: EMA20 ${e20 > e50 ? 'EMA50 dan yuqorida' : e20 < e50 ? 'EMA50 dan pastda' : 'EMA50 bilan teng'}, RSI ${r.toFixed(1)} va MACD histogrammasi ${hist >= 0 ? 'ijobiy' : 'salbiy'}; joriy mezonlar BUY yo‘nalishini ko‘rsatmoqda. ` +
         `Agar ${fmt(entryLow)}–${fmt(entryHigh)} kirish zonasi saqlanib qolsa, o'sish ehtimoli bor. ` +
         `Agar narx ${fmt(invalidation)} dan pastida yopilsa, signal bekor bo'ladi.`
     }
   }
 
-  // ASOSIY XULOSA signal yo'nalishining texnik sababini ham ko'rsatadi.
+  // Pullback sababi mavjud asosiy xulosa bilan bitta matnga birlashtiriladi.
   if (!rsiExtremeReversal) {
-    const trendReason = trend === 'BULLISH'
-      ? 'BULLISH tasdig‘i: narx EMA20 ustida, EMA20 EMA50 dan yuqorida, RSI 50 yoki undan baland va MACD histogrammasi ijobiy.'
-      : trend === 'BEARISH'
-        ? 'BEARISH tasdig‘i: narx EMA20 ostida, EMA20 EMA50 dan pastda, RSI 50 dan past va MACD histogrammasi salbiy.'
-        : `Trend NEUTRAL: EMA20/EMA50, RSI (hozir ${r.toFixed(1)}) va MACD ko‘rsatkichlari bir yo‘nalishda to‘liq tasdiqlamayapti.`;
     const activePullback = ema50PullbackRecent ?? pullbackRecent;
-    const pullbackReason = activePullback && activePullback.type === side
-      ? ` EMA${activePullback.emaPeriod} Pullback: narx EMA${activePullback.emaPeriod} chizig‘iga qaytdi va undan ${side === 'BUY' ? 'yuqoriga qaytib yopildi (pastki soya reboundni ko‘rsatdi)' : 'pastga qaytib yopildi (yuqori soya rad etilishni ko‘rsatdi)'}. Bu ${side === 'BUY' ? 'xaridorlar' : 'sotuvchilar'} trend yo‘nalishida faollashganini tasdiqlovchi belgi.`
-      : '';
-    summary = `Asosiy sabab: ${trendReason}${pullbackReason} ` + summary;
+    if (activePullback && activePullback.type === side) {
+      summary += ` EMA${activePullback.emaPeriod} Pullback ham tasdiqlandi: narx EMA${activePullback.emaPeriod} chizig‘iga tegib, undan ${side === 'BUY' ? 'yuqoriga qaytib yopildi (pastki soya reboundni ko‘rsatdi)' : 'pastga qaytib yopildi (yuqori soya rad etilishni ko‘rsatdi)'}. Bu ${side === 'BUY' ? 'xaridorlar' : 'sotuvchilar'} faollashganini ko‘rsatadi.`;
+    }
   }
 
   return {
