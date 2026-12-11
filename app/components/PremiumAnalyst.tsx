@@ -149,7 +149,7 @@ export default function PremiumAnalyst() {
               </div>
               <div className="proRow">
                 <span>SIGNAL</span>
-                <strong className={r.signalBlocked ? '' : r.side === 'SELL' ? 'bearText' : 'bullText'}>{r.signalBlocked ? 'SIGNAL YO‘Q' : r.signalTone === 'caution' ? `EHTIYOTKOR ${r.side || ''}` : r.side || '-' }</strong>
+                <strong className={r.signalBlocked ? '' : r.side === 'SELL' ? 'bearText' : 'bullText'}>{r.signalBlocked ? 'SIGNAL YO‘Q' : r.rsiExtremeReversal ? `EHTIYOTKOR ${r.side || ''}` : r.side || '-' }</strong>
               </div>
               <div className="proRow">
                 <span>RSI (14)</span>
