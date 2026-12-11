@@ -159,7 +159,7 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
 
     if (rsiExtremeReversal === 'SELL') {
       summary =
-        `${tf} grafikda RSI 70 dan yuqoriga chiqib, yana 70 ostiga qaytdi. Ehtiyotkor SELL signali. ` +
+        `${tf} grafikda RSI avval 70 dan yuqoriga chiqib, haddan tashqari xarid qilingan (overbought) zonaga kirdi, so'ng 70 dan pastga qaytdi. Bu xarid bosimi susayib, sotuvchilar faollashishi mumkinligini bildiradi. Ehtiyotkor SELL signali. ` +
         `EMA20/EMA50 va umumiy trenddan qat'i nazar, riskni hisobga oling. `
     } else if (trend === 'BEARISH') {
       summary =
@@ -182,7 +182,7 @@ export function analyze(candles: Candle[], interval: string = '1h'): TechnicalRe
 
     if (rsiExtremeReversal === 'BUY') {
       summary =
-        `${tf} grafikda RSI 30 dan pastga tushib, yana 30 ustiga qaytdi. Ehtiyotkor BUY signali. ` +
+        `${tf} grafikda RSI avval 30 dan pastga tushib, haddan tashqari sotilgan (oversold) zonaga kirdi, so'ng 30 dan yuqoriga qaytdi. Bu sotuv bosimi susayib, xaridorlar faollashishi mumkinligini bildiradi. Ehtiyotkor BUY signali. ` +
         `EMA20/EMA50 va umumiy trenddan qat'i nazar, riskni hisobga oling. `
     } else if (trend === 'BULLISH') {
       summary =
