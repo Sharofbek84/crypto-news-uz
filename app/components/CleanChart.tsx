@@ -44,6 +44,16 @@ type Result = {
     index: number
     price: number
     ema20: number
+    emaValue: number
+    emaPeriod: 20 | 50
+  } | null
+  ema50Pullback?: {
+    type: 'BUY' | 'SELL'
+    index: number
+    price: number
+    ema20: number
+    emaValue: number
+    emaPeriod: 20 | 50
   } | null
 }
 
@@ -299,6 +309,21 @@ export default function CleanChart({
                   stroke="#1a0b0d"
                   strokeWidth="1"
                 />
+              )
+            })()}
+
+          {result.ema50Pullback &&
+            result.ema50Pullback.index >= 0 &&
+            result.ema50Pullback.index < candles.length &&
+            (() => {
+              const s = result.ema50Pullback!
+              const cx = x(s.index) + 10
+              const cy = y(s.price)
+              return (
+                <g key={`pb50-${s.index}`}>
+                  <circle cx={cx} cy={cy} r="8" fill={s.type === 'BUY' ? '#20d67a' : '#ff4d5a'} stroke="#ffffff" strokeWidth="1.5" />
+                  <text x={cx} y={cy + 3.5} textAnchor="middle" fill="#071018" fontSize="9" fontWeight="900">50</text>
+                </g>
               )
             })()}
 
