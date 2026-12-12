@@ -289,7 +289,7 @@ export default function CleanChart({
             )}
 
 
-          {result.priceLevelRejection && result.priceLevelRejection.index >= 0 && result.priceLevelRejection.index < candles.length && (() => {
+          {interval !== '1h' && result.priceLevelRejection && result.priceLevelRejection.index >= 0 && result.priceLevelRejection.index < candles.length && (() => {
             const s = result.priceLevelRejection!
             const cx = x(s.index)
             const cy = y(s.price)
