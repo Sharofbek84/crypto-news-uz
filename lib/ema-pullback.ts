@@ -1,4 +1,5 @@
 import type { Candle } from './technical-helpers-a'
+import { rsiSeries as importedRsiSeries } from './technical-helpers-a'
 
 export type EmaPullbackSignal = {
   type: 'BUY' | 'SELL'
@@ -91,4 +92,38 @@ export function detectEma50Pullback(
   opts?: { lookback?: number; tolPct?: number; cooldown?: number }
 ): EmaPullbackSignal | null {
   return detectEmaPullback(candles, { ...opts, period: 50 })
+}
+
+
+export type EmaTrendCrossSignal = {
+  type: 'BUY' | 'SELL'
+  index: number
+  ema20: number
+  ema50: number
+  rsi: number
+}
+
+/** H1 kuchli strukturali signal: EMA20/50 kesishuvi va RSI 50 kesishuvi bir yopilgan shamda. */
+export function detectEmaTrendCross(candles: Candle[]): EmaTrendCrossSignal | null {
+  if (candles.length < 60) return null
+  const rsiSeries = importedRsiSeries
+  const closes = candles.map((c) => c.close)
+  const e20 = emaSeries(closes, 20)
+  const e50 = emaSeries(closes, 50)
+  const rsi = rsiSeries(closes, 14)
+  const i = candles.length - 1
+  const p = i - 1
+  if (p < 1 || rsi[i] === undefined || rsi[p] === undefined) return null
+
+  const bullish = e20[p] <= e50[p] && e20[i] > e50[i] && rsi[p] <= 50 && rsi[i] > 50
+  const bearish = e20[p] >= e50[p] && e20[i] < e50[i] && rsi[p] >= 50 && rsi[i] < 50
+  if (!bullish && !bearish) return null
+
+  return {
+    type: bullish ? 'BUY' : 'SELL',
+    index: i,
+    ema20: e20[i],
+    ema50: e50[i],
+    rsi: rsi[i],
+  }
 }
