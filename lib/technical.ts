@@ -19,12 +19,13 @@ export type { Candle, Divergence, TechnicalResult, StructureSignal, EmaPullbackS
 export { ema, rsi }
 
 
-/** Support/Resistance rejection: faqat yopilgan sham, kamida ikki marta sinovdan o'tgan daraja va aniq wick rejection. */
+/** S/R rejection: kamida 3 ta test, oldingi muvaffaqiyatli qaytish va hajm tasdig'i talab qilinadi. */
 function detectPriceLevelRejection(candles: Candle[]): { type: 'BUY' | 'SELL'; index: number; price: number; level: number } | null {
-  if (candles.length < 30) return null
+  if (candles.length < 35) return null
   const last = candles[candles.length - 1]
   const history = candles.slice(0, -1)
-  const swings = findSwingPoints(history.slice(-90), 2, 2)
+  const swingCandles = history.slice(-90)
+  const swings = findSwingPoints(swingCandles, 2, 2)
   if (!swings.length) return null
   const ranges = history.slice(-15).map((c, i, a) => {
     const prev = a[i - 1]
@@ -38,23 +39,43 @@ function detectPriceLevelRejection(candles: Candle[]): { type: 'BUY' | 'SELL'; i
   const lowerWick = Math.min(last.open, last.close) - last.low
   const upperWick = last.high - Math.max(last.open, last.close)
   const index = candles.length - 1
+  const avgVolume = history.slice(-20).reduce((sum, candle) => sum + Math.max(0, candle.volume || 0), 0) / Math.min(20, history.length)
+  // Hozirgi qaytish shamida hajm so'nggi 20 yopilgan sham o'rtachasidan kamida 20% yuqori bo'lishi kerak.
+  const volumeConfirmed = avgVolume > 0 && last.volume >= avgVolume * 1.2
+
   const levelsFor = (type: 'high' | 'low') => {
-    const prices = swings.filter(s => s.type === type).map(s => s.price)
-    return prices.map(level => ({
-      level,
-      touches: prices.filter(price => Math.abs(price - level) <= tolerance).length,
-      distance: Math.abs((type === 'low' ? last.low : last.high) - level),
-    })).filter(item => item.touches >= 2 && item.distance <= tolerance * 1.5)
+    const points = swings.filter(s => s.type === type)
+    return points.map(point => {
+      const level = point.price
+      const cluster = points.filter(candidate => Math.abs(candidate.price - level) <= tolerance)
+      const priorRejections = cluster.filter(candidate => {
+        const candle = swingCandles[candidate.index]
+        if (!candle) return false
+        const candleBody = Math.max(Math.abs(candle.close - candle.open), atr * 0.04)
+        const wick = type === 'low'
+          ? Math.min(candle.open, candle.close) - candle.low
+          : candle.high - Math.max(candle.open, candle.close)
+        return type === 'low'
+          ? candle.close > level && wick >= candleBody
+          : candle.close < level && wick >= candleBody
+      }).length
+      return {
+        level,
+        touches: cluster.length,
+        priorRejections,
+        distance: Math.abs((type === 'low' ? last.low : last.high) - level),
+      }
+    }).filter(item => item.touches >= 3 && item.priorRejections >= 1 && item.distance <= tolerance * 1.5)
       .sort((a, b) => a.distance - b.distance)
   }
   const support = levelsFor('low')[0]
-  if (support && last.low <= support.level + tolerance && last.close > support.level &&
+  if (volumeConfirmed && support && last.low <= support.level + tolerance && last.close > support.level &&
       lowerWick >= body * 1.25 && lowerWick / candleRange >= 0.35 &&
       (last.close - last.low) / candleRange >= 0.65) {
     return { type: 'BUY', index, price: last.low, level: support.level }
   }
   const resistance = levelsFor('high')[0]
-  if (resistance && last.high >= resistance.level - tolerance && last.close < resistance.level &&
+  if (volumeConfirmed && resistance && last.high >= resistance.level - tolerance && last.close < resistance.level &&
       upperWick >= body * 1.25 && upperWick / candleRange >= 0.35 &&
       (last.high - last.close) / candleRange >= 0.65) {
     return { type: 'SELL', index, price: last.high, level: resistance.level }
