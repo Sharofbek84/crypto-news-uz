@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { analyze, Candle } from '@/lib/technical'
 import { longLevels, shortLevels, fmt, detectEmaPullback, detectEma50Pullback } from '@/lib/technical-helpers'
+import { detectEmaTrendCross } from '@/lib/ema-pullback'
 
 const ALIASES: Record<string, string> = {
   BTC: 'BTC', ETH: 'ETH', LTC: 'LTC', SOL: 'SOL', BNB: 'BNB', NEAR: 'NEAR', GRAM: 'GRAM', SUI: 'SUI', APT: 'APT', ATOM: 'ATOM', XAUT: 'XAUT', XRP: 'XRP', XLM: 'XLM', TRX: 'TRX', HYPE: 'HYPE', BCH: 'BCH', ZEC: 'ZEC', LINK: 'LINK', AVAX: 'AVAX', ONDO: 'ONDO', WLD: 'WLD',
@@ -205,7 +206,7 @@ async function notifyTelegramForNewSignal(
     trend?: string
     rsi?: number
     eventId?: string
-    eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION'
+    eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION' | 'EMA_TREND_CROSS'
   }
 }> {
   if (!TELEGRAM_INTERVALS.has(interval)) return { tracked: false, telegram: false, reason: 'interval' }
@@ -226,11 +227,12 @@ async function notifyTelegramForNewSignal(
   if (previousCandles.length < 60) return { tracked: false, telegram: false, reason: 'few-prev' }
 
   const previous = analyze(previousCandles, interval)
-  if (current.signalBlocked) return { tracked: false, telegram: false, reason: 'rsi-extreme-direction-blocked' }
+  const h1TrendCross = interval === '1h' ? detectEmaTrendCross(closedCandles) : null
+  if (current.signalBlocked && !h1TrendCross) return { tracked: false, telegram: false, reason: 'rsi-extreme-direction-blocked' }
 
   // H1 va D1 signal yo'nalishini H4 ning yopilgan shamlar asosidagi yakuniy tomoni belgilaydi.
   // TF o'z signal hodisasini aniqlaydi, ammo yuboriladigan yo'nalish va darajalar H4 bilan moslanadi.
-  if (interval === '1h' || interval === '1d') {
+  if ((interval === '1h' || interval === '1d') && !h1TrendCross) {
     const h4CandlesRaw = await fetchGate(symbol, '4h')
     const h4Candles = h4CandlesRaw.length > 1 ? h4CandlesRaw.slice(0, -1) : h4CandlesRaw
     if (h4Candles.length < 60) {
@@ -257,20 +259,22 @@ async function notifyTelegramForNewSignal(
 
   // Har bir Telegram timeframe'da EMA20 pullback hodisasi tekshiriladi.
   // Signal faqat H4 ning yopilgan shamlar asosidagi yakuniy yo'nalishiga mos bo'lsa qabul qilinadi.
-  const h4RawForPullback = interval === '4h' ? closedCandles : await fetchGate(symbol, '4h')
-  // H4 uchun closedCandles allaqachon oxirgi yopilmagan shamdan tozalangan.
-  // Uni qayta slice qilish oxirgi yopilgan H4 shamini ham tashlab yuborar edi.
-  const h4ClosedForPullback = interval === '4h'
-    ? closedCandles
-    : h4RawForPullback.length > 1
-      ? h4RawForPullback.slice(0, -1)
-      : h4RawForPullback
-  if (h4ClosedForPullback.length < 60) {
-    return { tracked: false, telegram: false, reason: 'h4-filter-insufficient-data' }
+  let h4Direction: 'BUY' | 'SELL' = h1TrendCross?.type ?? current.side
+  if (!h1TrendCross) {
+    const h4RawForPullback = interval === '4h' ? closedCandles : await fetchGate(symbol, '4h')
+    // H4 uchun closedCandles allaqachon oxirgi yopilmagan shamdan tozalangan.
+    const h4ClosedForPullback = interval === '4h'
+      ? closedCandles
+      : h4RawForPullback.length > 1
+        ? h4RawForPullback.slice(0, -1)
+        : h4RawForPullback
+    if (h4ClosedForPullback.length < 60) {
+      return { tracked: false, telegram: false, reason: 'h4-filter-insufficient-data' }
+    }
+    h4Direction = analyze(h4ClosedForPullback, '4h').side
   }
-  const h4Direction = analyze(h4ClosedForPullback, '4h').side
-  const pullback20 = detectEmaPullback(closedCandles, { lookback: 2, cooldown: 0 })
-  const pullback50 = detectEma50Pullback(closedCandles, { lookback: 2, cooldown: 0 })
+  const pullback20 = h1TrendCross ? null : detectEmaPullback(closedCandles, { lookback: 2, cooldown: 0 })
+  const pullback50 = h1TrendCross ? null : detectEma50Pullback(closedCandles, { lookback: 2, cooldown: 0 })
   const latestClosedIndex = closedCandles.length - 1
   const validPullbacks = [pullback20, pullback50].filter((event) =>
     event &&
@@ -285,15 +289,20 @@ async function notifyTelegramForNewSignal(
         b!.index - a!.index
       )[0]!
     : null
-  const priceLevelRejection = current.priceLevelRejection?.type === h4Direction ? current.priceLevelRejection : null
+  const priceLevelRejection = !h1TrendCross && current.priceLevelRejection?.type === h4Direction ? current.priceLevelRejection : null
   const isPriceLevelRejectionEvent = Boolean(priceLevelRejection)
   const isEmaPullbackEvent = Boolean(timeframePullback)
 
-  if (!isEmaPullbackEvent && !isPriceLevelRejectionEvent && current.side === previous.side) {
+  if (!h1TrendCross && !isEmaPullbackEvent && !isPriceLevelRejectionEvent && current.side === previous.side) {
     return { tracked: false, telegram: false, reason: 'same-side' }
   }
 
-  if (isPriceLevelRejectionEvent && priceLevelRejection) {
+  if (h1TrendCross) {
+    signalSide = h1TrendCross.type
+    const lastPrice = closedCandles.at(-1)?.close ?? 0
+    const crossLevels = signalSide === 'SELL' ? shortLevels(closedCandles, lastPrice, interval) : longLevels(closedCandles, lastPrice, interval)
+    signalLevels = { entryLow: crossLevels.entryLow, entryHigh: crossLevels.entryHigh, tp: crossLevels.tp, invalidation: crossLevels.invalidation }
+  } else if (isPriceLevelRejectionEvent && priceLevelRejection) {
     signalSide = h4Direction
     const lastPrice = closedCandles.at(-1)?.close ?? 0
     const rejectionLevels = signalSide === 'SELL' ? shortLevels(closedCandles, lastPrice, interval) : longLevels(closedCandles, lastPrice, interval)
@@ -324,7 +333,10 @@ async function notifyTelegramForNewSignal(
     sl: signalLevels.invalidation,
     trend: current.trend,
     rsi: current.rsi,
-    ...(isPriceLevelRejectionEvent && priceLevelRejection ? {
+    ...(h1TrendCross ? {
+      eventId: `${symbol.toUpperCase()}:H1:EMA_TREND_CROSS:${signalSide}:${closedCandles[h1TrendCross.index]?.time ?? 0}`,
+      eventType: 'EMA_TREND_CROSS' as const,
+    } : isPriceLevelRejectionEvent && priceLevelRejection ? {
       eventId: `${symbol.toUpperCase()}:${interval}:SR:${signalSide}:${closedCandles[priceLevelRejection.index]?.time ?? 0}:${priceLevelRejection.level.toPrecision(10)}`,
       eventType: 'SR_REJECTION' as const,
     } : isEmaPullbackEvent && timeframePullback ? {
@@ -357,6 +369,29 @@ export async function GET(req: NextRequest) {
     // Saytdagi H1 grafik natijasi ham Telegram skaneri kabi H4 yo'nalishiga bo'ysunadi.
     // H4 ning yopilmagan oxirgi shamini hisobga olmaymiz.
     if (interval === '1h') {
+      const h1TrendCross = detectEmaTrendCross(analysisCandles)
+      if (h1TrendCross) {
+        const crossSide = h1TrendCross.type
+        const lastPrice = analysisCandles.at(-1)?.close ?? 0
+        const levels = crossSide === 'SELL'
+          ? shortLevels(analysisCandles, lastPrice, '1h')
+          : longLevels(analysisCandles, lastPrice, '1h')
+        result = {
+          ...result,
+          side: crossSide,
+          signalTone: 'strong',
+          signalBlocked: false,
+          entryLow: levels.entryLow,
+          entryHigh: levels.entryHigh,
+          invalidation: levels.invalidation,
+          tp: levels.tp,
+          support: levels.support,
+          resistance: levels.resistance,
+          summary: crossSide === 'BUY'
+            ? `H1 grafikda kuchli bullish strukturali signal: EMA20 EMA50 ni pastdan yuqoriga kesib o'tdi va RSI 50 darajasidan yuqoriga chiqdi. H4 filtri bu signalga tatbiq etilmaydi. Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlansa, o'sish ehtimoli bor. Signal ${fmt(levels.invalidation)} dan pastda yopilishda bekor bo'ladi.`
+            : `H1 grafikda kuchli bearish strukturali signal: EMA20 EMA50 ni yuqoridan pastga kesib o'tdi va RSI 50 darajasidan pastga tushdi. H4 filtri bu signalga tatbiq etilmaydi. Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlansa, pasayish ehtimoli bor. Signal ${fmt(levels.invalidation)} dan yuqorida yopilishda bekor bo'ladi.`,
+        }
+      } else {
       const h4Raw = await fetchGate(symbol, '4h')
       const h4Candles = h4Raw.length > 1 ? h4Raw.slice(0, -1) : h4Raw
       if (h4Candles.length >= 60) {
@@ -409,6 +444,7 @@ export async function GET(req: NextRequest) {
                     `Agar narx ${fmt(levels.invalidation)} dan pastida yopilsa, signal bekor bo'ladi.`,
           }
         }
+      }
       }
     }
 
