@@ -53,7 +53,7 @@ async function scanOne(baseUrl: string, symbol: string, interval: string, secret
           trend?: string
           rsi?: number
           eventId?: string
-          eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION'
+          eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION' | 'EMA_TREND_CROSS'
         }
       }
     | null
@@ -148,6 +148,7 @@ export async function GET(request: NextRequest) {
   candidatesByCoin.forEach((candidates) => {
     candidates.sort(
       (a, b) =>
+        Number(b.signal!.eventType === 'EMA_TREND_CROSS') - Number(a.signal!.eventType === 'EMA_TREND_CROSS') ||
         Number(Boolean(b.signal!.eventId)) - Number(Boolean(a.signal!.eventId)) ||
         timeframePriority[b.signal!.timeframe] - timeframePriority[a.signal!.timeframe]
     )
