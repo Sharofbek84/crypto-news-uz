@@ -9,9 +9,12 @@ const SIGNAL_COOLDOWN_SECONDS = 4 * 60 * 60
 const PREMIUM_RECENT_SIGNALS_KEY = 'premium:signals:recent'
 const PREMIUM_RECENT_SIGNALS_LIMIT = 10
 
-function isBlockedH1Pullback(signal: { timeframe: string; eventType?: string }) {
-  return signal.timeframe === 'H1' &&
-    (signal.eventType === 'EMA20_PULLBACK' || signal.eventType === 'EMA50_PULLBACK')
+function isBlockedH1Signal(signal: { timeframe: string; eventType?: string }) {
+  return signal.timeframe === 'H1' && (
+    signal.eventType === 'EMA20_PULLBACK' ||
+    signal.eventType === 'EMA50_PULLBACK' ||
+    signal.eventType === 'SR_REJECTION'
+  )
 }
 
 async function scanOne(baseUrl: string, symbol: string, interval: string, secret: string) {
@@ -135,7 +138,7 @@ export async function GET(request: NextRequest) {
   const timeframePriority: Record<string, number> = { D1: 3, H4: 2, H1: 1 }
   const candidatesByCoin = new Map<string, typeof completed[number][]>()
   for (const item of completed) {
-    if (!item.signal || isBlockedH1Pullback(item.signal)) continue
+    if (!item.signal || isBlockedH1Signal(item.signal)) continue
     const key = item.symbol.toUpperCase()
     const list = candidatesByCoin.get(key) || []
     list.push(item)
@@ -162,7 +165,7 @@ export async function GET(request: NextRequest) {
   if (redis) {
     for (const item of completed) {
       const signal = item.signal
-      if (!signal || isBlockedH1Pullback(signal)) continue
+      if (!signal || isBlockedH1Signal(signal)) continue
       try {
         const listedKey = signal.eventId
           ? `premium:signal:event:${signal.eventId}`
