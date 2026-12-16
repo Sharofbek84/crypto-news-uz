@@ -206,7 +206,7 @@ async function notifyTelegramForNewSignal(
     trend?: string
     rsi?: number
     eventId?: string
-    eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION' | 'EMA_TREND_CROSS' | 'EMA_TREND_CROSS'
+    eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION' | 'EMA_TREND_CROSS'
   }
 }> {
   if (!TELEGRAM_INTERVALS.has(interval)) return { tracked: false, telegram: false, reason: 'interval' }
@@ -389,7 +389,7 @@ export async function GET(req: NextRequest) {
           resistance: levels.resistance,
           summary: crossSide === 'BUY'
             ? `H1 grafikda kuchli bullish strukturali signal: EMA20 EMA50 ni pastdan yuqoriga kesib o'tdi va RSI 50 darajasidan yuqoriga chiqdi. H4 filtri bu signalga tatbiq etilmaydi. Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlansa, o'sish ehtimoli bor. Signal ${fmt(levels.invalidation)} dan pastda yopilishda bekor bo'ladi.`
-            : `H1 grafikda kuchli bearish strukturali signal: EMA20 EMA50 ni yuqoridan pastga kesib o'tdi va RSI 50 darajasidan pastga tushdi. H4 filtri bu signalga tatbiq etilmaydi. Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlansa, pasayish ehtimoli bor. Signal ${fmt(levels.invalidation)} dan yuqorida yopilishda bekor bo'ladi.`,
+            : `H1 grafikda kuchli bearish strukturali signal: EMA20 EMA50 ni yuqoridan pastga kesib o'tdi va RSI 50 darajasidan pastga tushdi. H4 filtri bu signalga tatbiq etilmaydi. Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasini saqlansa, pasayish ehtimoli bor. Signal ${fmt(levels.invalidation)} dan yuqorida yopilishda bekor bo'ladi.`,
         }
       } else {
       const h4Raw = await fetchGate(symbol, '4h')
@@ -422,55 +422,37 @@ export async function GET(req: NextRequest) {
             summary: h4AllowedSide === 'SELL'
               ? result.trend === 'NEUTRAL'
                 ? `H1 grafikda trend NEUTRAL: EMA, RSI va MACD to'liq mos emas, ammo H4 filtri SELL yo'nalishini belgiladi. ` +
-                  `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, pasayish ehtimoli bor. ` +
+                  `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasini saqlanib qolsa, pasayish ehtimoli bor. ` +
                   `Agar narx ${fmt(levels.invalidation)} dan yuqorisida yopilsa, signal bekor bo'ladi.`
                 : result.trend === 'BEARISH'
-                  ? `H1 grafikda trend BEARISH: narx EMA20 ostida, EMA20 EMA50 dan pastda, RSI va MACD bearish holatni tasdiqlaydi. Signal yo'nalishi H4 filtri bilan ham mos. ` +
-                    `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, pasayish ehtimoli bor. ` +
-                    `Agar narx ${fmt(levels.invalidation)} dan yuqorisida yopilsa, signal bekor bo'ladi.`
-                  : `H1 grafikda trend BULLISH, biroq H4 filtri SELL yo'nalishini belgiladi. ` +
-                    `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, pasayish ehtimoli bor. ` +
-                    `Agar narx ${fmt(levels.invalidation)} dan yuqorisida yopilsa, signal bekor bo'ladi.`
+                  ? `H1 grafikda trend BEARISH: narx EMA20 ostida, EMA20 EMA50 dan pastda, RSI va MACD bearish holatni tasdiqlaydi. Signal yo'nalishi H4 filtri bilan mos.`
+                  : `H1 grafikda trend BULLISH, ammo H4 filtri SELL yo'nalishini belgiladi. ` +
+                    `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasini saqlansa, pasayish ehtimoli bor.`
               : result.trend === 'NEUTRAL'
                 ? `H1 grafikda trend NEUTRAL: EMA, RSI va MACD to'liq mos emas, ammo H4 filtri BUY yo'nalishini belgiladi. ` +
-                  `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, o'sish ehtimoli bor. ` +
+                  `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasini saqlansa, o'sish ehtimoli bor. ` +
                   `Agar narx ${fmt(levels.invalidation)} dan pastida yopilsa, signal bekor bo'ladi.`
                 : result.trend === 'BULLISH'
-                  ? `H1 grafikda trend BULLISH: narx EMA20 ustida, EMA20 EMA50 dan yuqorida, RSI va MACD bullish holatni tasdiqlaydi. Signal yo'nalishi H4 filtri bilan ham mos. ` +
-                    `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, o'sish ehtimoli bor. ` +
-                    `Agar narx ${fmt(levels.invalidation)} dan pastida yopilsa, signal bekor bo'ladi.`
-                  : `H1 grafikda trend BEARISH, biroq H4 filtri BUY yo'nalishini belgiladi. ` +
-                    `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasi saqlanib qolsa, o'sish ehtimoli bor. ` +
-                    `Agar narx ${fmt(levels.invalidation)} dan pastida yopilsa, signal bekor bo'ladi.`,
+                  ? `H1 grafikda trend BULLISH: narx EMA20 ustida, EMA20 EMA50 dan yuqorida, RSI va MACD bullish holatni tasdiqlaydi. Signal yo'nalishi H4 filtri bilan mos.`
+                  : `H1 grafikda trend BEARISH, ammo H4 filtri BUY yo'nalishini belgiladi. ` +
+                    `Agar ${fmt(levels.entryLow)}–${fmt(levels.entryHigh)} kirish zonasini saqlansa, o'sish ehtimoli bor.`,
           }
         }
       }
       }
     }
 
-    // W1 NEUTRAL bo'lsa — D1 EMA yo'nalishiga yumshoq moslash
-    if (interval === '1w') {
-      result = await applyD1EmaToW1IfNeutral(symbol, analysisCandles, result)
-    }
-
-    // D1 va W1 signal yo'nalishi ham H4 ning yopilgan shamlar asosidagi tomoni bilan bir xil.
-    // ASOSIY XULOSA matni o'zgartirilmaydi.
+    // D1/W1 uchun H4 align
     if (interval === '1d' || interval === '1w') {
       result = await alignHigherTimeframeToH4(symbol, interval, analysisCandles, result)
     }
 
-    // Narx darajasidan qaytish belgisi ham yakuniy H4 yo'nalishiga mos bo'lishi shart.
-    if (result.priceLevelRejection && result.priceLevelRejection.type !== result.side) {
-      result = { ...result, priceLevelRejection: null }
-    } else if (result.priceLevelRejection && !result.summary.includes('darajasidan qaytdi')) {
-      const rejection = result.priceLevelRejection
-      result = {
-        ...result,
-        summary: result.summary + ` Narx ${fmt(rejection.level)} ${rejection.type === 'BUY' ? 'support' : 'resistance'} darajasidan qaytdi: yopilgan shamdagi ${rejection.type === 'BUY' ? 'pastki soya va support ustida yopilish' : 'yuqori soya va resistance ostida yopilish'} tasdig‘i olindi. Narx darajasidan qaytish signali.`,
-      }
+    // W1 NEUTRAL bo'lsa D1 EMA
+    if (interval === '1w') {
+      result = await applyD1EmaToW1IfNeutral(symbol, analysisCandles, result)
     }
-    // H1, D1 va W1 grafiklarida faqat H4 yo'nalishiga mos EMA20 pullback belgisi ko'rsatiladi.
-    // H4 grafigida esa o'z timeframe'ining pullback belgisi saqlanadi.
+
+    // EMA pullback markerlarini H4 yo'nalishiga moslashtirish
     if (result.emaPullback || result.ema50Pullback) {
       let h4MarkerDirection: 'BUY' | 'SELL' | null = null
       if (interval === '4h') {
@@ -512,7 +494,7 @@ export async function GET(req: NextRequest) {
         trend?: string
         rsi?: number
         eventId?: string
-        eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION'
+        eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION' | 'EMA_TREND_CROSS'
       }
     } | null = null
     if (isScannerRequest && TELEGRAM_INTERVALS.has(interval)) {
