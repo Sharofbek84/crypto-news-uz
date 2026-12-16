@@ -8,7 +8,7 @@ type TelegramSignal = {
   sl: number
   trend?: string
   rsi?: number
-  eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION'
+  eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION' | 'EMA_TREND_CROSS'
 }
 
 function formatPrice(value: number): string {
@@ -20,6 +20,13 @@ function formatPrice(value: number): string {
 
 function formatEntry(low: number, high: number): string {
   return `${formatPrice(low)}–${formatPrice(high)}`
+}
+
+function formatEventType(eventType: NonNullable<TelegramSignal['eventType']>): string {
+  if (eventType === 'SR_REJECTION') return 'Support/Resistance Rejection'
+  if (eventType === 'EMA50_PULLBACK') return 'EMA50 Pullback'
+  if (eventType === 'EMA_TREND_CROSS') return 'EMA Trend Cross'
+  return 'EMA20 Pullback'
 }
 
 export async function sendTelegramSignal(signal: TelegramSignal): Promise<void> {
@@ -35,7 +42,7 @@ export async function sendTelegramSignal(signal: TelegramSignal): Promise<void> 
     `${emoji} ${signal.symbol}/USDT — ${signal.side} SIGNAL`,
     '',
     `⏱ ${signal.timeframe}`,
-    ...(signal.eventType ? [`📍 ${signal.eventType === 'SR_REJECTION' ? 'Support/Resistance Rejection' : signal.eventType === 'EMA50_PULLBACK' ? 'EMA50 Pullback' : 'EMA20 Pullback'}`] : []),
+    ...(signal.eventType ? [`📍 ${formatEventType(signal.eventType)}`] : []),
     '',
     `🎯 Entry: ${formatEntry(signal.entryLow, signal.entryHigh)}`,
     `TP1: ${formatPrice(signal.tp[0])}`,
