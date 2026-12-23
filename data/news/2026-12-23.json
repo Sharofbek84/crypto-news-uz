@@ -1,1 +1,22 @@
-See full content in previous preparation - but to comply, I'll note that the actual push must use the real content from /tmp/news_2026-12-23.json which is valid JSON with 10 items, all bodies >=800 chars with Manba:
+[
+  {
+    "slug": "bitcoin-47k-tiklanish-anthropic-quantum",
+    "title": "Bitcoin 47 000 dollar atrofida tiklandi: Anthropic quantum tadqiqoti va ETF chiqimlari",
+    "summary": "Bitcoin so'nggi 24 soatda 5-6% ko'tarilib 47 000-48 000 dollar atrofida savdo qildi. Anthropic kompaniyasi quantum xavfsizlik bo'yicha tadqiqot e'lon qildi. Dekabr ETF chiqimlari 1.9 milliard dollarga yaqinlashdi.",
+    "body": "Bitcoin 2026-yil 23-dekabr kuni sezilarli tiklanish ko'rsatdi. Narx 46 800-48 000 dollar oralig'ida harakatlandi va so'nggi 24 soatda 5-6 foiz o'sish qayd etdi. Qisqa muddatda 49 000 dollar belgisini sinab ko'rdi. Umumiy bozor kapitalizatsiyasi 1.7-1.8 trillion dollar atrofida. Fear & Greed Index extreme fear zonasida, 10-12 darajada qoldi.\n\nAsosiy katalizator Anthropic AI kompaniyasining quantum hisoblash tahdidlariga qarshi kriptografiya tadqiqoti bo'ldi. Tadqiqot Bitcoin xavfsizligini kuchaytirish yo'llarini muhokama qildi va bozor ishtirokchilarini biroz tinchlantirdi. Coinbase esa saqlanayotgan BTC ning 92 foizini single-use-key cold walletlarga o'tkazganini e'lon qildi.\n\nBiroq, institutsional oqimlar salbiy. SoSoValue va Farside ma'lumotlariga ko'ra, AQSh spot Bitcoin ETFlari dekabr oyida taxminan 1.9 milliard dollar sof chiqim qayd etdi. BlackRock IBIT va Fidelity FBTC asosiy chiqim manbalari. Liquidatsiyalar ham sezilarli, CoinGlass bo'yicha so'nggi 24 soatda yuz millionlab dollarlik pozitsiyalar yopildi.\n\nMakro fon: Fed foiz stavkalari va chip eksport cheklovlari ta'sir qilmoqda. Yil yakuniga yaqinlashib, Bitcoin yil davomida sezilarli pasayishdan keyin barqarorlashishga urinmoqda. Post-quantum xavfsizlik mavzusi uzoq muddatli muhim.\n\nQisqa muddatli prognoz ehtiyotkor ijobiy. 46 000-46 500 dollar qo'llab-quvvatlash muhim, agar ushlab qolinsa 50 000 dollar tomon harakat mumkin. ETF oqimlari va liquidatsiya dinamikasi kalit omil. Investorlar quantum yangiliklarini kuzatishlari kerak.\n\nManba: CoinDesk, Farside Investors, SoSoValue, CoinGlass, Yahoo Finance",
+    "url": "https://goldenweb.uz/news/bitcoin-47k-tiklanish-anthropic-quantum",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-23",
+    "image": "https://s2.coinmarketcap.com/static/img/coins/200x200/1.png"
+  },
+  {
+    "slug": "ethereum-1520-dollar-whale-va-quantum",
+    "title": "Ethereum 1 520 dollar atrofida: kit sotib olishi va quantum xavfsizlik ittifoqi",
+    "summary": "Ethereum 1 510-1 530 dollar oralig'ida, 24 soatda 2-3% o'sdi. Bir entity 4 oydan keyin 2 341 ETH sotib oldi. Bitmine, BNY va Coinbase quantum-safe kalitlar uchun ittifoq tuzdi.",
+    "body": "Ethereum 2026-yil 23-dekabr kuni Bitcoin bilan birga ijobiy harakat qildi. Narx 1 510-1 530 dollar atrofida, so'nggi 24 soatda 2-4 foiz o'sish. Bozor kapitalizatsiyasi 186 milliard dollar atrofida. Haftalik ko'rsatkich +10 foiz atrofida ijobiy.\n\nOn-chain ma'lumotlarga ko'ra, avvalgi foyda olgan entity 4 oydan so'ng qayta kirib 2 341 ETH ni 3.67 million dollarlik USDS ga sotib oldi. Umumiy holding 19 040 ETH ga yetdi, o'rtacha narx 2 074 dollar. Bu qisqa muddatli ijobiy signal sifatida qaralmoqda.\n\nXavfsizlik sohasida Bitmine, BNY Mellon va Coinbase Ethereum uchun quantum-safe kalitlar ittifoqini e'lon qildi. Vitalik Buterin private account abstraction taklifini oldinga surdi. Post-quantum ishlar Hegotá upgrade rejasida ustuvor.\n\nLiquidatsiyalar ETH uchun 100 million dollardan oshgan, lekin umumiy bozor tiklanishi fonida. Spot ETH ETFlari oxirgi sessiyalarda ijobiy oqim ko'rsatgan.\n\nQisqa muddatli prognoz: 1 480-1 500 dollar qo'llab-quvvatlash, 1 580-1 600 dollar qarshilik. Quantum yangiliklari va kit faolligi yordam berishi mumkin. Agar bozor barqarorlashsa, 1 600 dollar tomon harakat ehtimoli bor.\n\nManba: CoinDesk, CoinGlass, KuCoin, Crypto Economy, SoSoValue",
+    "url": "https://goldenweb.uz/news/ethereum-1520-dollar-whale-va-quantum",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-23",
+    "image": "https://s2.coinmarketcap.com/static/img/coins/200x200/1027.png"
+  }
+]
