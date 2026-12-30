@@ -1,1 +1,22 @@
-FULL_JSON_FROM_FILE
+[
+  {
+    "slug": "bitcoin-48100-dollar-etf-kirishlar-va-sud-qarori",
+    "title": "Bitcoin 48 100 dollar atrofida: ETF kirishlari davom etmoqda, sud single-stock perpsni to‘xtatdi",
+    "summary": "Bitcoin so‘nggi 24 soatda 48 000–48 300 dollar oralig‘ida tebrandi, pastga bosim ostida. Spot BTC ETFlari 28-dekabrda 147.8 million dollar kirish oldi — uchinchi ketma-ket kun. Sud CFTC single-stock perpetual futuresni to‘xtatdi.",
+    "body": "Bitcoin 2026-yil 30-dekabr kuni taxminan 48 100–48 300 dollar atrofida savdo qildi, so‘nggi 24 soatda 1.5–2 foiz pasayish. Narx bir necha marta 47 700–48 000 dollar darajasigacha tushib, keyin biroz tiklandi. Umumiy kripto bozor kapitalizatsiyasi 1.78 trillion dollar atrofida, Bitcoin dominance 54 foizdan yuqori. Fear & Greed Index 10–12 ball — extreme fear zonasida qoldi, yil oxiri rebalanslash va geosiyosiy xavotirlar fonida.\n\nAQSh spot Bitcoin ETFlari 28-dekabrda 147.8 million dollar sof kirish qayd etdi, bu uchinchi ketma-ket kun edi. BlackRock IBIT 78.1 million, Fidelity FBTC 67.6 million dollar oldi. Uch kunlik jami kirish taxminan 449 million dollarga yetdi. 29-dekabr uchun dastlabki ma’lumotlar kichik kirish yoki kutilmoqda. Yil bo‘yi esa fondlar birinchi marta sof chiqimga yaqin — taxminan 7.3 milliard dollar chiqim.\n\nCoinGlass ma’lumotlariga ko‘ra, so‘nggi 24 soatda 200–260 million dollar atrofida liquidatsiya bo‘ldi, long va short aralash. BTC eng katta ulushni oldi. AQSh sudi CFTC ning single-stock perpetual futures tasdiqini to‘xtatdi, Kalshi, Coinbase va Bitnomial kabi platformalarga ta’sir qildi. Bu risk aktivlariga qisqa muddatli bosim o‘tkazdi.\n\nQisqa muddatli prognoz ehtiyotkor. 47 800–48 000 dollar qo‘llab-quvvatlash muhim, agar ushlab qolinsa 49 500–50 000 dollar tomon urinish mumkin. Agar ETF chiqimlari kuchaysa yoki geosiyosiy xavotirlar oshsa, pastga bosim davom etishi ehtimoli bor. Yil oxiri options va rebalanslash ta’siri kuzatiladi. Investorlar 31-dekabr va yangi yil sessiyalarini diqqat bilan kuzatishlari kerak.\n\nManba: CoinDesk, Farside Investors, SoSoValue, CoinGlass, CoinGecko",
+    "url": "https://goldenweb.uz/news/bitcoin-48100-dollar-etf-kirishlar-va-sud-qarori",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-30",
+    "image": "https://s2.coinmarketcap.com/static/img/coins/200x200/1.png"
+  },
+  {
+    "slug": "ethereum-1538-dollar-etf-va-liquidatsiyalar",
+    "title": "Ethereum 1 538 dollar atrofida: ETF oqimlari aralash, liquidatsiyalar o‘nlab million",
+    "summary": "Ethereum 1 530–1 550 dollar oralig‘ida, 24 soatda 2 foizdan ortiq pasayish. Spot ETH ETFlari aralash natija ko‘rsatmoqda. Liquidatsiyalar 40–50 million dollar atrofida.",
+    "body": "Ethereum 30-dekabr kuni 1 530–1 550 dollar atrofida harakatlandi, so‘nggi 24 soatda taxminan 2–2.5 foiz pasayish. Narx 1 520 dollar pastki darajasiga yaqinlashdi. Bozor kapitalizatsiyasi 188 milliard dollar atrofida. Yil bo‘yi sezilarli pasayish fonida, lekin so‘nggi kunlarda nisbatan barqaror, ammo past bosim ostida.\n\nSpot Ethereum ETFlari 28-dekabrda kichik chiqim yoki aralash oqim ko‘rsatdi — ba’zi hisobotlarda Grayscale ETHE asosiy chiqim manbai. Umumiy yil bo‘yi chiqimlar sezilarli. Liquidatsiyalar so‘nggi 24 soatda 40–50 million dollar atrofida, ETH uchun long va short aralash. Open interest barqaror, funding rate past yoki neytral.\n\nUmumiy bozor extreme fear va past likvidlik ta’siri seziladi. DeFi faolligi o‘rtacha darajada. Quantum xavfsizlik upgrade’lari va L2 rivojlanishi uzoq muddatli ijobiy omillar bo‘lib qolmoqda.\n\nQisqa muddatli prognoz: 1 520–1 530 dollar qo‘llab-quvvatlash, 1 560–1 580 dollar qarshilik. Agar umumiy bozor tiklansa va ETF oqimlari yaxshilansa, yuqoriga harakat ehtimoli bor. Aks holda, 1 500 dollar tomon bosim. Investorlar Aave va boshqa DeFi e’lonlari hamda makro ma’lumotlarni kuzatishlari kerak. Ethereum staking daromadi uzoq muddatli qiziqishni saqlab qolgan.\n\nManba: CoinDesk, CoinGlass, Farside Investors, SoSoValue, CoinGecko",
+    "url": "https://goldenweb.uz/news/ethereum-1538-dollar-etf-va-liquidatsiyalar",
+    "source": "GOLDENWEB.UZ",
+    "date": "2026-12-30",
+    "image": "https://s2.coinmarketcap.com/static/img/coins/200x200/1027.png"
+  }
+]
