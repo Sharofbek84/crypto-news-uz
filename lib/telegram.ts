@@ -8,7 +8,7 @@ type TelegramSignal = {
   sl: number
   trend?: string
   rsi?: number
-  eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION' | 'EMA_TREND_CROSS'
+  eventType?: 'RSI30_PULLBACK' | 'RSI70_PULLBACK' | 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION' | 'EMA_TREND_CROSS'
 }
 
 function formatPrice(value: number): string {
@@ -23,6 +23,8 @@ function formatEntry(low: number, high: number): string {
 }
 
 function formatEventType(eventType: NonNullable<TelegramSignal['eventType']>): string {
+  if (eventType === 'RSI30_PULLBACK') return 'RSI30 Pullback'
+  if (eventType === 'RSI70_PULLBACK') return 'RSI70 Pullback'
   if (eventType === 'SR_REJECTION') return 'Support/Resistance Rejection'
   if (eventType === 'EMA50_PULLBACK') return 'EMA50 Pullback'
   if (eventType === 'EMA_TREND_CROSS') return 'EMA Trend Cross'
