@@ -206,7 +206,7 @@ async function notifyTelegramForNewSignal(
     trend?: string
     rsi?: number
     eventId?: string
-    eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION' | 'EMA_TREND_CROSS'
+    eventType?: 'RSI30_PULLBACK' | 'RSI70_PULLBACK' | 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION' | 'EMA_TREND_CROSS'
   }
 }> {
   if (!TELEGRAM_INTERVALS.has(interval)) return { tracked: false, telegram: false, reason: 'interval' }
@@ -333,7 +333,10 @@ async function notifyTelegramForNewSignal(
     sl: signalLevels.invalidation,
     trend: current.trend,
     rsi: current.rsi,
-    ...(h1TrendCross ? {
+    ...(current.rsiExtremeReversal ? {
+      eventId: `${symbol.toUpperCase()}:${interval}:RSI${current.rsiExtremeReversal === 'BUY' ? 30 : 70}_PULLBACK:${signalSide}:${closedCandles.at(-1)?.time ?? 0}`,
+      eventType: current.rsiExtremeReversal === 'BUY' ? 'RSI30_PULLBACK' as const : 'RSI70_PULLBACK' as const,
+    } : h1TrendCross ? {
       eventId: `${symbol.toUpperCase()}:H1:EMA_TREND_CROSS:${signalSide}:${closedCandles[h1TrendCross.index]?.time ?? 0}`,
       eventType: 'EMA_TREND_CROSS' as const,
     } : isPriceLevelRejectionEvent && priceLevelRejection ? {
