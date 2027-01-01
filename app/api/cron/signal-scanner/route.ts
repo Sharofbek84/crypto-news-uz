@@ -17,6 +17,13 @@ function isBlockedH1Signal(signal: { timeframe: string; eventType?: string }) {
   )
 }
 
+// EMA20/EMA50 Pullback signallari hech qaysi timeframe'da Telegramga yuborilmaydi.
+// Premium ro'yxati uchun mavjud H1 filtri alohida saqlanadi.
+function isBlockedTelegramSignal(signal: { eventType?: string }) {
+  return signal.eventType === 'EMA20_PULLBACK' ||
+    signal.eventType === 'EMA50_PULLBACK'
+}
+
 async function scanOne(baseUrl: string, symbol: string, interval: string, secret: string) {
   const url = new URL('/api/analyze', baseUrl)
   url.searchParams.set('symbol', symbol)
@@ -138,7 +145,7 @@ export async function GET(request: NextRequest) {
   const timeframePriority: Record<string, number> = { D1: 3, H4: 2, H1: 1 }
   const candidatesByCoin = new Map<string, typeof completed[number][]>()
   for (const item of completed) {
-    if (!item.signal || isBlockedH1Signal(item.signal)) continue
+    if (!item.signal || isBlockedTelegramSignal(item.signal)) continue
     const key = item.symbol.toUpperCase()
     const list = candidatesByCoin.get(key) || []
     list.push(item)
