@@ -497,7 +497,7 @@ export async function GET(req: NextRequest) {
         trend?: string
         rsi?: number
         eventId?: string
-        eventType?: 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION' | 'EMA_TREND_CROSS'
+        eventType?: 'RSI30_PULLBACK' | 'RSI70_PULLBACK' | 'EMA20_PULLBACK' | 'EMA50_PULLBACK' | 'SR_REJECTION' | 'EMA_TREND_CROSS'
       }
     } | null = null
     if (isScannerRequest && TELEGRAM_INTERVALS.has(interval)) {
